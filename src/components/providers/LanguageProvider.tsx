@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, { createContext, useContext, useSyncExternalStore } from "react"
 
 type Language = "es" | "en"
 
@@ -10,7 +10,7 @@ interface LanguageContextType {
     t: (key: string) => string
 }
 
-const translations = {
+const translations: Record<Language, Record<string, string>> = {
     es: {
         // Navbar
         search: "Buscar Instructores",
@@ -173,22 +173,28 @@ const translations = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-    const [language, setLanguage] = useState<Language>("en")
+function subscribeLanguage(onChange: () => void) {
+    window.addEventListener("storage", onChange)
+    window.addEventListener("surf-language-change", onChange)
+    return () => {
+        window.removeEventListener("storage", onChange)
+        window.removeEventListener("surf-language-change", onChange)
+    }
+}
 
-    // Load from local storage
-    useEffect(() => {
-        const saved = localStorage.getItem("surf-app-lang") as Language
-        if (saved) setLanguage(saved)
-    }, [])
+function readLanguage(): Language {
+    return localStorage.getItem("surf-app-lang") === "es" ? "es" : "en"
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    const language = useSyncExternalStore(subscribeLanguage, readLanguage, () => "en" as Language)
 
     const handleSetLanguage = (lang: Language) => {
-        setLanguage(lang)
         localStorage.setItem("surf-app-lang", lang)
+        window.dispatchEvent(new Event("surf-language-change"))
     }
 
     const t = (key: string) => {
-        // @ts-ignore
         return translations[language][key] || key
     }
 

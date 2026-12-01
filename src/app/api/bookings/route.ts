@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { isPastSlot, formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
@@ -54,11 +55,7 @@ export async function POST(req: Request) {
             );
         }
 
-        // `date` is a DATE column (UTC midnight). Compare calendar days in El
-        // Salvador's timezone: comparing in UTC would reject same-day slots
-        // from 18:00 local time on (UTC-6).
-        const todaySV = new Date().toLocaleDateString('en-CA', { timeZone: 'America/El_Salvador' });
-        if (availability.date.toISOString().slice(0, 10) < todaySV) {
+        if (isPastSlot(availability.date)) {
             return NextResponse.json(
                 { error: 'Este horario ya pasó' },
                 { status: 400 }
@@ -143,8 +140,8 @@ export async function POST(req: Request) {
                         react: BookingNotificationEmail({
                             instructorName: instructor.firstName,
                             studentName: session.user.firstName || 'Un estudiante',
-                            date: new Date(availability.date).toLocaleDateString('es-ES'),
-                            time: `${new Date(availability.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(availability.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(availability.date),
+                            time: `${formatSlotTime(availability.startTime)} - ${formatSlotTime(availability.endTime)}`,
                             location: location.name,
                             bookingId: booking.id,
                         }),

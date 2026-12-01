@@ -81,8 +81,8 @@ export default function EditProfilePage() {
 
             router.push('/profile');
             router.refresh();
-        } catch (err: any) {
-            setError(err.message || 'Error al actualizar perfil');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Error al actualizar perfil');
         } finally {
             setIsLoading(false);
         }

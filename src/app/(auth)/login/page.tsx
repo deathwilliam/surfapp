@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 
 function LoginForm() {
     const router = useRouter();
@@ -53,11 +53,10 @@ function LoginForm() {
                 return;
             }
 
-            const response = await fetch('/api/auth/session');
-            const session = await response.json();
+            const session = await getSession();
 
             if (session?.user) {
-                const userType = (session.user as any).userType;
+                const userType = session.user.userType;
                 if (userType === 'admin') {
                     router.push('/dashboard/admin');
                 } else if (userType === 'instructor') {
@@ -69,8 +68,8 @@ function LoginForm() {
                 router.push('/');
             }
             router.refresh();
-        } catch (err: any) {
-            setError(err.message || 'Error al iniciar sesión');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Error al iniciar sesión');
         } finally {
             setIsLoading(false);
         }

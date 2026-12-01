@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { NextRequest, NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
@@ -64,6 +65,9 @@ export async function PATCH(
                 break;
 
             case BookingStatus.cancelled:
+                if (booking.status === BookingStatus.cancelled) {
+                    return NextResponse.json({ error: 'La reserva ya fue cancelada' }, { status: 409 });
+                }
                 // Both can cancel, but only pending or confirmed bookings
                 if (booking.status !== BookingStatus.pending && booking.status !== BookingStatus.confirmed) {
                     return NextResponse.json(
@@ -225,10 +229,10 @@ export async function PATCH(
                         subject: `Reserva Cancelada`,
                         react: BookingStatusEmail({
                             userName: booking.student.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                         }),
                     });
 
@@ -239,14 +243,14 @@ export async function PATCH(
                         subject: `Reserva Cancelada - ${booking.student.firstName} ${booking.student.lastName}`,
                         react: BookingStatusEmail({
                             userName: booking.instructor.user.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: 'https://surfapp-two.vercel.app/dashboard/instructor/bookings',
                         }),
                     });
-                } else if (['confirmed', 'completed'].includes(status)) {
+                } else if (status === 'confirmed' || status === 'completed') {
                     // Send to recipient
                     const dashboardUrl = isInstructor
                         ? 'https://surfapp-two.vercel.app/dashboard/instructor/bookings' // Instructor confirmed/completed -> student gets email -> student link
@@ -270,10 +274,10 @@ export async function PATCH(
                         subject: `Actualización de Reserva: ${status === 'confirmed' ? 'Confirmada' : 'Completada'}`,
                         react: BookingStatusEmail({
                             userName: recipient.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: targetUrl,
                         }),
                     });

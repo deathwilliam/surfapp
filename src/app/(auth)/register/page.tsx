@@ -71,8 +71,8 @@ export default function RegisterPage() {
                         : '/dashboard/student'
                 );
             }
-        } catch (err: any) {
-            setError(err.message || 'Error al registrar usuario');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Error al registrar usuario');
         } finally {
             setIsLoading(false);
         }

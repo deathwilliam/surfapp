@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { isStudentLevel } from '@/lib/student-levels';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { InstructorCard } from '@/components/search/InstructorCard';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 // Fetch locations for filters
 async function getLocations() {

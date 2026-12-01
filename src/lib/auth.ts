@@ -1,9 +1,7 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
-import { PrismaAdapter } from '@auth/prisma-adapter';
 import prisma from './prisma';
 import { verifyPassword } from './password';
-import { UserType } from '@prisma/client';
 import { z } from 'zod';
 
 const loginSchema = z.object({
@@ -12,7 +10,7 @@ const loginSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-    adapter: PrismaAdapter(prisma) as any,
+    // Credentials are checked below; JWT sessions do not use a database adapter.
     session: { strategy: 'jwt' },
     pages: {
         signIn: '/login',
@@ -68,20 +66,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         async jwt({ token, user }) {
             if (user) {
                 token.id = user.id;
-                token.userType = (user as any).userType;
-                token.firstName = (user as any).firstName;
-                token.lastName = (user as any).lastName;
-                token.phone = (user as any).phone;
+                token.userType = user.userType;
+                token.firstName = user.firstName;
+                token.lastName = user.lastName;
+                token.phone = user.phone;
             }
             return token;
         },
         async session({ session, token }) {
             if (session.user && token) {
-                (session.user as any).id = token.id;
-                (session.user as any).userType = token.userType;
-                (session.user as any).firstName = token.firstName;
-                (session.user as any).lastName = token.lastName;
-                (session.user as any).phone = token.phone;
+                session.user.id = token.id;
+                session.user.userType = token.userType;
+                session.user.firstName = token.firstName;
+                session.user.lastName = token.lastName;
+                session.user.phone = token.phone;
             }
             return session;
         },

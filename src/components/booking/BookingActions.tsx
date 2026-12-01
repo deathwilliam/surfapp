@@ -53,8 +53,8 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
             }
 
             router.refresh();
-        } catch (error: any) {
-            alert(error.message || 'Error al actualizar la reserva');
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Error al actualizar la reserva');
         } finally {
             setIsLoading(false);
             setShowCancelDialog(false);

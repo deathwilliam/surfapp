@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { STUDENT_LEVELS, STUDENT_LEVEL_LABELS } from '@/lib/student-levels';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -30,15 +30,18 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
     ]);
     const [level, setLevel] = useState(searchParams.get('level') || 'all');
 
-    // Update local state when URL params change
-    useEffect(() => {
+    // Reset draft filters before rendering children when the URL changes.
+    const query = searchParams.toString();
+    const [previousQuery, setPreviousQuery] = useState(query);
+    if (query !== previousQuery) {
+        setPreviousQuery(query);
         setLocation(searchParams.get('locationId') || 'all');
         setPriceRange([
             Number(searchParams.get('minPrice')) || 0,
             Number(searchParams.get('maxPrice')) || 100,
         ]);
         setLevel(searchParams.get('level') || 'all');
-    }, [searchParams]);
+    }
 
     const applyFilters = () => {
         const params = new URLSearchParams();

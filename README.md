@@ -205,6 +205,32 @@ Default test accounts after running `npm run db:seed` on a **local** database
 - **Instructor:** roberto.surf@example.com / password123
 - **Student:** carlos.martinez@example.com / password123
 
+## Isolated regression tests
+
+Integration tests require disposable PostgreSQL 16. They reject missing or
+non-local `TEST_DATABASE_URL` values and never fall back to `.env`.
+The database must be named `surf_test` with user `surf_test`; tests delete its
+fixtures between cases. Do not point these commands at an existing database.
+
+```powershell
+docker run --detach --rm --name surf-test --publish 127.0.0.1:15432:5432 --env POSTGRES_USER=surf_test --env POSTGRES_PASSWORD=surf_test --env POSTGRES_DB=surf_test postgres:16
+$env:DATABASE_URL = 'postgresql://surf_test:surf_test@127.0.0.1:15432/surf_test'
+$env:TEST_DATABASE_URL = $env:DATABASE_URL
+npm ci
+npx prisma migrate deploy
+npx tsc --noEmit
+npm run lint
+npx vitest run
+docker stop surf-test
+Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL
+```
+
+Wait until `docker exec surf-test pg_isready -U surf_test -d surf_test` succeeds
+before applying migrations. CI provisions and health-checks this database
+automatically. Unit tests alone can be run with `npx vitest run --exclude
+'**/*.integration.test.ts'`. Build verification uses dummy service credentials
+as listed in `.github/workflows/ci.yml`.
+
 ## 📱 Responsive Design
 
 The application is fully responsive and optimized for:

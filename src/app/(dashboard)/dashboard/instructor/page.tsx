@@ -5,8 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Calendar, Users, DollarSign, TrendingUp, Clock, MapPin, MessageSquare } from 'lucide-react';
-import { format, startOfMonth, endOfMonth, eachMonthOfInterval, subMonths } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { isPastSlot, formatSlotDate, todayInSV } from '@/lib/dates';
 import { BookingStatus, UserType } from '@prisma/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { EarningsChart } from '@/components/dashboard/EarningsChart';
@@ -37,7 +36,7 @@ async function getInstructorStats(userId: string) {
 
     if (!instructorProfile) return null;
 
-    const now = new Date();
+    const now = todayInSV();
     const bookings = instructorProfile.bookings;
 
     // Stats
@@ -48,39 +47,34 @@ async function getInstructorStats(userId: string) {
 
     // Show all Confirmed bookings (even past ones that haven't been completed yet) 
     // AND future or current day Pending bookings
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
     const upcomingClasses = bookings
         .filter(
             (b) =>
                 b.status === BookingStatus.confirmed ||
-                (new Date(b.bookingDate) >= today && b.status === BookingStatus.pending)
+                (!isPastSlot(b.bookingDate) && b.status === BookingStatus.pending)
         )
         .sort((a, b) => new Date(a.bookingDate).getTime() - new Date(b.bookingDate).getTime())
         .slice(0, 5);
 
     // Monthly Earnings Data for Chart (Last 6 months)
-    const last6Months = eachMonthOfInterval({
-        start: subMonths(now, 5),
-        end: now,
-    });
+    const last6Months = Array.from({ length: 6 }, (_, index) =>
+        new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + index, 1))
+    );
 
     const monthlyEarnings = last6Months.map((month) => {
-        const start = startOfMonth(month);
-        const end = endOfMonth(month);
+        const monthKey = month.toISOString().slice(0, 7);
 
         const monthlyTotal = bookings
             .filter(
                 (b) =>
                     b.status === BookingStatus.completed &&
-                    new Date(b.bookingDate) >= start &&
-                    new Date(b.bookingDate) <= end
+                    b.bookingDate.toISOString().slice(0, 7) === monthKey
             )
             .reduce((acc, curr) => acc + Number(curr.price), 0);
 
         return {
-            name: format(month, 'MMM', { locale: es }),
+            name: formatSlotDate(month, { month: 'short' }),
             total: monthlyTotal,
         };
     });
@@ -218,11 +212,7 @@ export default async function InstructorDashboard() {
                                                 {booking.student.firstName} {booking.student.lastName}
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                                {format(
-                                                    new Date(booking.bookingDate),
-                                                    "d 'de' MMM",
-                                                    { locale: es }
-                                                )}{' '}
+                                                {formatSlotDate(booking.bookingDate, { day: 'numeric', month: 'short' })}{' '}
                                                 - {booking.location.name}
                                             </p>
                                         </div>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { isStudentLevel } from '@/lib/student-levels';
-import { UserType, type Prisma } from '@prisma/client';
+import { Prisma, UserType } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
     try {
