@@ -8,8 +8,6 @@ import {
     User,
     Calendar,
     MessageSquare,
-    Settings,
-    LogOut,
     Shield,
     Users,
     BarChart,
@@ -46,7 +44,7 @@ export function DashboardSidebar() {
 
     const instructorLinks = [
         { href: '/dashboard/instructor', label: t('dashboard'), icon: LayoutDashboard },
-        { href: '/dashboard/instructor/bookings', label: 'Mis Clases', icon: BookOpen },
+        { href: '/dashboard/instructor/bookings', label: t('myClasses'), icon: BookOpen },
         { href: '/dashboard/instructor/profile', label: t('profile'), icon: User },
         { href: '/dashboard/instructor/availability', label: t('availability'), icon: Calendar },
         { href: '/dashboard/messages', label: t('messages'), icon: MessageSquare },
@@ -59,10 +57,10 @@ export function DashboardSidebar() {
     ];
 
     const adminLinks = [
-        { href: '/dashboard/admin', label: 'Panel', icon: BarChart },
-        { href: '/dashboard/admin/users', label: 'Usuarios', icon: Users },
-        { href: '/dashboard/admin/instructors', label: 'Instructores', icon: Shield },
-        { href: '/dashboard/admin/locations', label: 'Ubicaciones', icon: MapPin },
+        { href: '/dashboard/admin', label: t('adminPanel'), icon: BarChart },
+        { href: '/dashboard/admin/users', label: t('adminUsers'), icon: Users },
+        { href: '/dashboard/admin/instructors', label: t('adminInstructors'), icon: Shield },
+        { href: '/dashboard/admin/locations', label: t('adminLocations'), icon: MapPin },
     ];
 
     let links = studentLinks;
@@ -75,7 +73,7 @@ export function DashboardSidebar() {
     return (
         <aside className="w-64 border-r border-sidebar-border bg-gradient-to-b from-blue-50/50 to-background hidden md:block">
             <div className="p-6">
-                <h2 className="text-lg font-semibold text-foreground/80 mb-6 px-2">Menu</h2>
+                <h2 className="text-lg font-semibold text-foreground/80 mb-6 px-2">{t('sidebarMenu')}</h2>
                 <nav className="space-y-1">
                     {links.map((link) => {
                         const Icon = link.icon;

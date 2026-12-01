@@ -10,7 +10,7 @@ interface LanguageContextType {
     t: (key: string) => string
 }
 
-const translations: Record<Language, Record<string, string>> = {
+export const translations: Record<Language, Record<string, string>> = {
     es: {
         // Navbar & User Menu
         search: "Buscar Instructores",
@@ -62,12 +62,31 @@ const translations: Record<Language, Record<string, string>> = {
         registering: "Registrando...",
         alreadyHaveAccount: "¿Ya tienes cuenta?",
         signInLink: "Inicia sesión",
-        // Sidebar
+        // Sidebar & Shared Dashboard Shell
+        sidebarMenu: "Menú",
         dashboard: "Panel Principal",
+        myClasses: "Mis Clases",
         myBookings: "Mis Reservas",
+        availability: "Disponibilidad",
         messages: "Mensajes",
         profile: "Mi Perfil",
         settings: "Configuración",
+        adminPanel: "Panel",
+        adminUsers: "Usuarios",
+        adminInstructors: "Instructores",
+        adminLocations: "Ubicaciones",
+        notificationsTitle: "Notificaciones",
+        notificationsNew: "nuevas",
+        notificationsEmpty: "No tienes notificaciones",
+        dashboardErrorTitle: "Error en el Dashboard",
+        dashboardErrorDesc: "Ha ocurrido un error al cargar esta sección. Por favor, intenta de nuevo.",
+        retry: "Reintentar",
+        home: "Inicio",
+        statusPending: "Pendiente",
+        statusConfirmed: "Confirmada",
+        statusCancelled: "Cancelada",
+        statusCompleted: "Completada",
+        statusNoShow: "No Show",
         // Bookings Page
         bookingsTitle: "Mis Reservas",
         bookingsSubtitle: "Gestiona tus clases de surf",
@@ -185,12 +204,31 @@ const translations: Record<Language, Record<string, string>> = {
         registering: "Creating account...",
         alreadyHaveAccount: "Already have an account?",
         signInLink: "Sign in",
-        // Sidebar
+        // Sidebar & Shared Dashboard Shell
+        sidebarMenu: "Menu",
         dashboard: "Dashboard",
+        myClasses: "My Classes",
         myBookings: "My Bookings",
+        availability: "Availability",
         messages: "Messages",
         profile: "My Profile",
         settings: "Settings",
+        adminPanel: "Dashboard",
+        adminUsers: "Users",
+        adminInstructors: "Instructors",
+        adminLocations: "Locations",
+        notificationsTitle: "Notifications",
+        notificationsNew: "new",
+        notificationsEmpty: "You have no notifications",
+        dashboardErrorTitle: "Dashboard Error",
+        dashboardErrorDesc: "An error occurred while loading this section. Please try again.",
+        retry: "Try Again",
+        home: "Home",
+        statusPending: "Pending",
+        statusConfirmed: "Confirmed",
+        statusCancelled: "Cancelled",
+        statusCompleted: "Completed",
+        statusNoShow: "No Show",
         // Bookings Page
         bookingsTitle: "My Bookings",
         bookingsSubtitle: "Manage your surf lessons",

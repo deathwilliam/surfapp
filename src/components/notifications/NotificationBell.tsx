@@ -12,10 +12,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { enUS, es } from 'date-fns/locale';
 
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface Notification {
     id: string;
@@ -30,7 +30,7 @@ interface Notification {
 
 export function NotificationBell() {
     const { data: session } = useSession();
-    const router = useRouter();
+    const { t, language } = useLanguage();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isOpen, setIsOpen] = useState(false);
@@ -69,7 +69,7 @@ export function NotificationBell() {
     return (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative" aria-label="Notificaciones">
+                <Button variant="ghost" size="icon" className="relative" aria-label={t('notificationsTitle')}>
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
                         <Badge
@@ -83,15 +83,15 @@ export function NotificationBell() {
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0" align="end">
                 <div className="flex items-center justify-between border-b px-4 py-3">
-                    <h3 className="font-semibold">Notificaciones</h3>
+                    <h3 className="font-semibold">{t('notificationsTitle')}</h3>
                     {unreadCount > 0 && (
-                        <Badge variant="secondary">{unreadCount} nuevas</Badge>
+                        <Badge variant="secondary">{unreadCount} {t('notificationsNew')}</Badge>
                     )}
                 </div>
                 <div className="max-h-[400px] overflow-y-auto">
                     {notifications.length === 0 ? (
                         <div className="p-8 text-center text-sm text-muted-foreground">
-                            No tienes notificaciones
+                            {t('notificationsEmpty')}
                         </div>
                     ) : (
                         notifications.map((notification) => {
@@ -126,7 +126,7 @@ export function NotificationBell() {
                                             <p className="text-xs text-muted-foreground mt-2">
                                                 {formatDistanceToNow(new Date(notification.createdAt), {
                                                     addSuffix: true,
-                                                    locale: es,
+                                                    locale: language === 'es' ? es : enUS,
                                                 })}
                                             </p>
                                         </div>
