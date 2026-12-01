@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { NextRequest, NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
@@ -230,8 +231,8 @@ export async function PATCH(
                             userName: booking.student.firstName,
                             status: status as any,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                         }),
                     });
 
@@ -244,8 +245,8 @@ export async function PATCH(
                             userName: booking.instructor.user.firstName,
                             status: status as any,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: 'https://surfapp-two.vercel.app/dashboard/instructor/bookings',
                         }),
                     });
@@ -275,8 +276,8 @@ export async function PATCH(
                             userName: recipient.firstName,
                             status: status as any,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: targetUrl,
                         }),
                     });

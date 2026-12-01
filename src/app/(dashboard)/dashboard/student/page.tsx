@@ -5,8 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, Clock, MapPin, TrendingUp, Award, DollarSign, MessageSquare } from 'lucide-react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { isPastSlot, formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { BookingStatus } from '@prisma/client';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -38,12 +37,10 @@ async function getStudentStats(userId: string) {
         },
     });
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
     const completedBookings = bookings.filter((b) => b.status === BookingStatus.completed);
     const upcomingBookings = bookings.filter(
-        (b) => new Date(b.bookingDate) >= today && b.status !== BookingStatus.cancelled
+        (b) => !isPastSlot(b.bookingDate) && b.status !== BookingStatus.cancelled
     );
     const nextBooking = upcomingBookings[0];
 
@@ -188,25 +185,15 @@ export default async function StudentDashboard() {
                                     <div className="flex items-center gap-2 text-sm">
                                         <Calendar className="h-4 w-4 text-muted-foreground" />
                                         <span className="font-medium">
-                                            {format(
-                                                new Date(nextBooking.bookingDate),
-                                                "EEEE d 'de' MMMM",
-                                                { locale: es }
-                                            )}
+                                            {formatSlotDate(nextBooking.bookingDate, { day: 'numeric', month: 'long', weekday: 'long' })}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
                                         <Clock className="h-4 w-4 text-muted-foreground" />
                                         <span>
-                                            {format(
-                                                new Date(nextBooking.startTime),
-                                                'HH:mm'
-                                            )}{' '}
+                                            {formatSlotTime(nextBooking.startTime)}{' '}
                                             -{' '}
-                                            {format(
-                                                new Date(nextBooking.endTime),
-                                                'HH:mm'
-                                            )}
+                                            {formatSlotTime(nextBooking.endTime)}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
