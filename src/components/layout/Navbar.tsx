@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { useSession } from 'next-auth/react';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import { ModeToggle } from '@/components/layout/ModeToggle';
 import { LanguageToggle } from '@/components/layout/LanguageToggle';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { Menu, X, Waves } from 'lucide-react';
@@ -92,7 +91,8 @@ export function Navbar() {
 
                 {/* Desktop Actions */}
                 <div className="hidden md:flex items-center gap-4">
-                    <ModeToggle />
+                    {/* Theme toggle hidden while the app is forced to light mode
+                        (see forcedTheme in src/app/layout.tsx). */}
                     <LanguageToggle />
                     {isAuthenticated ? (
                         <>
@@ -163,7 +163,6 @@ export function Navbar() {
 
                         <div className="border-t pt-4 mt-2 flex flex-col gap-3">
                             <div className="flex gap-4 px-4">
-                                <ModeToggle />
                                 <LanguageToggle />
                             </div>
                             {isAuthenticated ? (

@@ -66,8 +66,11 @@ export default function RootLayout({
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          // Most screens hard-code light backgrounds while theme tokens turn
+          // text light in dark mode, so text disappears. Force light until
+          // every screen uses tokens (analysis 2026-11-30, phase 4 re-enables).
+          forcedTheme="light"
           disableTransitionOnChange
         >
           <LanguageProvider>
