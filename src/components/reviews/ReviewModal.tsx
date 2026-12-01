@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Star, Send, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface ReviewModalProps {
     bookingId: string;
@@ -23,6 +24,7 @@ interface ReviewModalProps {
 }
 
 export function ReviewModal({ bookingId, instructorName, children }: ReviewModalProps) {
+    const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
@@ -45,16 +47,16 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
             });
 
             if (response.ok) {
-                toast.success('Reseña enviada correctamente');
+                toast.success(t('reviewSubmitSuccess'));
                 setOpen(false);
                 router.refresh();
             } else {
                 const data = await response.json();
-                toast.error(data.error || 'Error al enviar reseña');
+                toast.error(data.error || t('reviewSubmitError'));
             }
         } catch (error) {
             console.error('Error submitting review:', error);
-            toast.error('Error al enviar reseña');
+            toast.error(t('reviewSubmitError'));
         } finally {
             setIsSubmitting(false);
         }
@@ -65,9 +67,9 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
             <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Calificar a {instructorName}</DialogTitle>
+                    <DialogTitle>{t('reviewRateTitle')} {instructorName}</DialogTitle>
                     <DialogDescription>
-                        ¿Qué tal estuvo tu clase? Tu opinión ayuda a otros estudiantes.
+                        {t('reviewRateDesc')}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -77,7 +79,7 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
                                 key={star}
                                 type="button"
                                 onClick={() => setRating(star)}
-                                aria-label={`${star} de 5 estrellas`}
+                                aria-label={`${star} ${t('reviewStarOfFive')}`}
                                 aria-pressed={star <= rating}
                                 className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
@@ -91,7 +93,7 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
                         ))}
                     </div>
                     <Textarea
-                        placeholder="Escribe un comentario (opcional)..."
+                        placeholder={t('reviewCommentPlaceholder')}
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                         className="min-h-[100px]"
@@ -107,7 +109,7 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
                         ) : (
                             <Send className="mr-2 h-4 w-4" />
                         )}
-                        {isSubmitting ? 'Enviando...' : 'Enviar Reseña'}
+                        {isSubmitting ? t('reviewSubmitting') : t('reviewSubmitBtn')}
                     </Button>
                 </DialogFooter>
             </DialogContent>
