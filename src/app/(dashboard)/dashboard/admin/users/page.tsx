@@ -12,13 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { fetchInternalApi } from '@/lib/internal-api';
-
-async function getUsers() {
-    const response = await fetchInternalApi('/api/admin/users');
-    if (!response.ok) return [];
-    return response.json();
-}
+import { getAdminUsers } from '@/lib/admin/users';
 
 export default async function AdminUsersPage() {
     const session = await auth();
@@ -27,7 +21,7 @@ export default async function AdminUsersPage() {
         redirect('/login');
     }
 
-    const users = await getUsers();
+    const users = await getAdminUsers();
 
     return (
         <div className="space-y-6">
@@ -49,11 +43,11 @@ export default async function AdminUsersPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {users.map((user: any) => (
+                        {users.map((user) => (
                             <TableRow key={user.id}>
                                 <TableCell className="flex items-center gap-3">
                                     <Avatar>
-                                        <AvatarImage src={user.profileImageUrl} />
+                                        <AvatarImage src={user.profileImageUrl || undefined} />
                                         <AvatarFallback>{user.firstName[0]}</AvatarFallback>
                                     </Avatar>
                                     <div>

@@ -47,4 +47,6 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npx vitest run
+        if: ${{ !cancelled() }}
       - run: npx next build
+        if: ${{ !cancelled() }}

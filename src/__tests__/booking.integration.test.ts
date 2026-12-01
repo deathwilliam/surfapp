@@ -22,6 +22,10 @@ import { POST as book } from '@/app/api/bookings/route';
 import { PATCH as changeStatus } from '@/app/api/bookings/[id]/status/route';
 import { POST as register } from '@/app/api/auth/register/route';
 import { POST as seed } from '@/app/api/admin/seed/route';
+import { getAdminStats } from '@/lib/admin/stats';
+import { getAdminUsers } from '@/lib/admin/users';
+import { GET as adminStats } from '@/app/api/admin/stats/route';
+import { GET as adminUsers } from '@/app/api/admin/users/route';
 
 const ids = {
     student: '00000000-0000-4000-8000-000000000001',
@@ -191,4 +195,34 @@ it('returns 404 for seed without SEED_KEY and leaves existing rows intact', asyn
     const response = await seed(new NextRequest('http://localhost/api/admin/seed', { method: 'POST', headers: { 'x-seed-key': 'anything' } }));
     expect(response.status).toBe(404);
     expect(await prisma.user.count()).toBe(count);
+});
+
+describe('shared admin queries and authorized API routes', () => {
+    it('returns the same statistics directly and through the API', async () => {
+        await createBooking('completed');
+        login('admin');
+        const stats = await getAdminStats();
+        expect(stats).toMatchObject({ totalUsers: 4, totalInstructors: 1, totalStudents: 2, totalBookings: 1, completedBookings: 1, totalRevenue: 35 });
+        expect(await (await adminStats()).json()).toEqual(stats);
+    });
+    it('filters users and supplies instructor identifiers without password hashes', async () => {
+        login('admin');
+        const users = await getAdminUsers({ userType: 'instructor', search: 'INSTRUCTOR' });
+        expect(users).toHaveLength(1);
+        expect(users[0].instructorProfile?.id).toBe(ids.profile);
+        expect(users[0]).not.toHaveProperty('passwordHash');
+        const response = await adminUsers(new NextRequest('http://localhost/api/admin/users?userType=instructor&search=INSTRUCTOR'));
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual(JSON.parse(JSON.stringify(users)));
+    });
+    it.each(['student', 'instructor', 'anonymous'] as const)('denies admin APIs to %s', async (role) => {
+        login(role);
+        const expected = role === 'anonymous' ? 401 : 403;
+        expect((await adminStats()).status).toBe(expected);
+        expect((await adminUsers(new NextRequest('http://localhost/api/admin/users'))).status).toBe(expected);
+    });
+    it('rejects invalid role filters before querying', async () => {
+        login('admin');
+        expect((await adminUsers(new NextRequest('http://localhost/api/admin/users?userType=invalid'))).status).toBe(400);
+    });
 });
