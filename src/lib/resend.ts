@@ -14,8 +14,18 @@ export function getEmailFrom(): string {
     return configured.includes('<') ? configured : `SurfConnect <${configured}>`;
 }
 
+// NEXT_PUBLIC_APP_URL wins; on Vercel fall back to the production domain the
+// platform exposes, so emails never link to localhost if the variable is unset.
+function appBaseUrl(): string {
+    const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    if (configured) return configured;
+    const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+    if (vercelProd) return `https://${vercelProd}`;
+    return DEFAULT_APP_URL;
+}
+
 export function buildAppUrl(path: string): string {
-    const base = (process.env.NEXT_PUBLIC_APP_URL?.trim() || DEFAULT_APP_URL).replace(/\/+$/, '');
+    const base = appBaseUrl().replace(/\/+$/, '');
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     return `${base}${normalizedPath}`;
 }

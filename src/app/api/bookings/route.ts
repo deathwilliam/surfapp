@@ -120,7 +120,7 @@ export async function POST(req: Request) {
         // Send notification email to instructor
         try {
             if (process.env.RESEND_API_KEY) {
-                const { resend } = await import('@/lib/resend');
+                const { resend, getEmailFrom } = await import('@/lib/resend');
                 const { BookingNotificationEmail } = await import('@/components/emails/BookingNotificationEmail');
 
                 // Fetch instructor email and details
@@ -134,7 +134,7 @@ export async function POST(req: Request) {
 
                 if (instructor && location) {
                     await resend.emails.send({
-                        from: 'SurfConnect <bookings@resend.dev>',
+                        from: getEmailFrom(),
                         to: instructor.email,
                         subject: 'Nueva Solicitud de Reserva',
                         react: BookingNotificationEmail({
