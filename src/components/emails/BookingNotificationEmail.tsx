@@ -12,6 +12,7 @@ import {
     Column,
 } from '@react-email/components';
 import * as React from 'react';
+import { buildAppUrl } from '@/lib/resend';
 
 interface BookingNotificationEmailProps {
     instructorName: string;
@@ -47,7 +48,7 @@ export const BookingNotificationEmail = ({
                     <Text style={paragraph}><strong>Lugar:</strong> {location}</Text>
                 </Section>
 
-                <Link href={`https://surfapp-two.vercel.app/dashboard/instructor/bookings`} style={button}>
+                <Link href={buildAppUrl('/dashboard/instructor/bookings')} style={button}>
                     Gestionar Reserva
                 </Link>
             </Container>
