@@ -6,7 +6,7 @@ export async function POST(request: NextRequest) {
     try {
         const secret = process.env.NEXTAUTH_SECRET as string;
 
-        const token = await getToken({ req: request as any, secret });
+        const token = await getToken({ req: request, secret });
 
         if (!token || !token.sub) {
             return NextResponse.json({ error: 'No session' }, { status: 401 });

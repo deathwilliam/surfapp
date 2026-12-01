@@ -2,6 +2,12 @@
 
 import Script from 'next/script';
 
+declare global {
+    interface Window {
+        gtag?: (command: 'event', action: string, parameters: { event_category: string; event_label?: string; value?: number }) => void;
+    }
+}
+
 // Google Analytics 4 Component
 // Replace GA_MEASUREMENT_ID with your actual ID from Google Analytics
 
@@ -35,8 +41,8 @@ export function GoogleAnalytics() {
 
 // Event tracking helper
 export function trackEvent(action: string, category: string, label?: string, value?: number) {
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', action, {
+    if (typeof window !== 'undefined' && window.gtag) {
+        window.gtag('event', action, {
             event_category: category,
             event_label: label,
             value: value,

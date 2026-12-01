@@ -242,8 +242,8 @@ export default async function StudentDashboard() {
                             </div>
                             <h3 className="mb-2 text-lg font-bold">La constancia es clave</h3>
                             <p className="text-muted-foreground">
-                                "El surf no se trata solo de pararse en la tabla, sino de entender el océano.
-                                Cada sesión te enseña algo nuevo, incluso si no atrapas la mejor ola del día."
+                                &quot;El surf no se trata solo de pararse en la tabla, sino de entender el océano.
+                                Cada sesión te enseña algo nuevo, incluso si no atrapas la mejor ola del día.&quot;
                             </p>
                         </CardContent>
                     </Card>

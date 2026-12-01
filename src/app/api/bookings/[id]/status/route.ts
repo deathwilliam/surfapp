@@ -229,7 +229,7 @@ export async function PATCH(
                         subject: `Reserva Cancelada`,
                         react: BookingStatusEmail({
                             userName: booking.student.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
                             date: formatSlotDate(booking.bookingDate),
                             time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
@@ -243,14 +243,14 @@ export async function PATCH(
                         subject: `Reserva Cancelada - ${booking.student.firstName} ${booking.student.lastName}`,
                         react: BookingStatusEmail({
                             userName: booking.instructor.user.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
                             date: formatSlotDate(booking.bookingDate),
                             time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: 'https://surfapp-two.vercel.app/dashboard/instructor/bookings',
                         }),
                     });
-                } else if (['confirmed', 'completed'].includes(status)) {
+                } else if (status === 'confirmed' || status === 'completed') {
                     // Send to recipient
                     const dashboardUrl = isInstructor
                         ? 'https://surfapp-two.vercel.app/dashboard/instructor/bookings' // Instructor confirmed/completed -> student gets email -> student link
@@ -274,7 +274,7 @@ export async function PATCH(
                         subject: `Actualización de Reserva: ${status === 'confirmed' ? 'Confirmada' : 'Completada'}`,
                         react: BookingStatusEmail({
                             userName: recipient.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
                             date: formatSlotDate(booking.bookingDate),
                             time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,

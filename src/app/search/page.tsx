@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import prisma from '@/lib/prisma';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { InstructorCard } from '@/components/search/InstructorCard';
-import { UserType } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 // Fetch locations for filters
 async function getLocations() {
@@ -22,7 +22,7 @@ async function getInstructors(searchParams: {
 
     // Build where clause for InstructorProfile.
     // Only admin-verified instructors are listed (and bookable).
-    const where: any = { isVerified: true, user: { deletedAt: null } };
+    const where: Prisma.InstructorProfileWhereInput = { isVerified: true, user: { deletedAt: null } };
 
     if (locationId && locationId !== 'all') {
         where.availability = {

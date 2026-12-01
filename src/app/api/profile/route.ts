@@ -45,14 +45,14 @@ export async function PATCH(request: NextRequest) {
             message: 'Perfil actualizado exitosamente',
             user: updatedUser,
         });
-    } catch (error: any) {
+    } catch (error) {
         console.error('Profile update error:', error);
 
-        if (error.name === 'ZodError') {
+        if (error instanceof z.ZodError) {
             return NextResponse.json(
                 {
                     error: 'Datos inválidos',
-                    details: error.errors,
+                    details: error.issues,
                 },
                 { status: 400 }
             );

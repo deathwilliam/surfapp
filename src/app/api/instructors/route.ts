@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { UserType, StudentLevel } from '@prisma/client';
+import { Prisma, UserType } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
     try {
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
         // Filters apply to the 1-1 instructorProfile relation through `is`.
         // Only admin-verified instructors are public.
-        const profileWhere: any = { isVerified: true };
+        const profileWhere: Prisma.InstructorProfileWhereInput = { isVerified: true };
 
         if (locationId) {
             profileWhere.availability = { some: { locationId } };

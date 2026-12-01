@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { hashPassword } from '@/lib/password';
 import { registerSchema } from '@/lib/validations/auth';
-import { UserType } from '@prisma/client';
+import { Prisma, UserType } from '@prisma/client';
+import { z } from 'zod';
 
 export async function POST(request: NextRequest) {
     try {
@@ -84,22 +85,22 @@ export async function POST(request: NextRequest) {
             },
             { status: 201 }
         );
-    } catch (error: any) {
+    } catch (error) {
         console.error('Registration error:', error);
 
         // Handle Zod validation errors
-        if (error.name === 'ZodError') {
+        if (error instanceof z.ZodError) {
             return NextResponse.json(
                 {
                     error: 'Datos inválidos',
-                    details: error.errors,
+                    details: error.issues,
                 },
                 { status: 400 }
             );
         }
 
         // Handle Prisma errors
-        if (error.code === 'P2002') {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
             return NextResponse.json(
                 { error: 'Este email ya está registrado' },
                 { status: 400 }
