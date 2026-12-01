@@ -23,10 +23,10 @@ export function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) 
 // Full page loading overlay
 export function LoadingOverlay({ message }: { message?: string }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div role="status" aria-live="polite" className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
             <div className="flex flex-col items-center gap-4">
                 <div className="relative">
-                    <div className="h-16 w-16 rounded-full bg-gradient-to-r from-[#00D4D4] to-[#FF6B35] opacity-20 animate-ping" />
+                    <div className="h-16 w-16 rounded-full bg-primary/20 animate-ping" />
                     <div className="absolute inset-0 flex items-center justify-center">
                         <Waves className="h-10 w-10 text-primary animate-spin" />
                     </div>
@@ -42,7 +42,7 @@ export function LoadingOverlay({ message }: { message?: string }) {
 // Inline loading state
 export function LoadingInline({ message }: { message?: string }) {
     return (
-        <div className="flex items-center justify-center gap-3 py-8">
+        <div role="status" aria-live="polite" className="flex items-center justify-center gap-3 py-8">
             <LoadingSpinner size="md" />
             {message && <span className="text-sm text-muted-foreground">{message}</span>}
         </div>
