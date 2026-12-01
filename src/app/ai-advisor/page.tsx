@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Waves, Send, Info, Sun, Shield, MapPin, Sparkles } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const SUGGESTED_QUESTIONS = [
     { text: '¿Mejor spot para principiantes?', icon: <Sun className="h-4 w-4" /> },
@@ -16,8 +16,19 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 export default function AIAdvicePage() {
-    // @ts-ignore - types vary between @ai-sdk/react versions
-    const { messages, input, setInput, handleInputChange, handleSubmit, isLoading } = useChat();
+    // AI SDK 5: useChat no longer manages the input, and messages carry `parts`.
+    const { messages, sendMessage, status, error } = useChat();
+    const [input, setInput] = useState('');
+    const isLoading = status === 'submitted' || status === 'streaming';
+    const needsLogin = !!error?.message?.toLowerCase().includes('unauthorized');
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const text = input.trim();
+        if (!text || isLoading) return;
+        sendMessage({ text });
+        setInput('');
+    };
     const scrollRef = useRef<HTMLDivElement>(null);
 
     // Auto-scroll to bottom
@@ -103,8 +114,9 @@ export default function AIAdvicePage() {
                                             {m.role === 'user' ? 'Tú' : 'Surf Advisor'}
                                         </p>
                                         <div className="prose prose-sm prose-slate dark:prose-invert">
-                                            {/* @ts-ignore */}
-                                            <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</p>
+                                            <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                                                {m.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -122,6 +134,21 @@ export default function AIAdvicePage() {
                                     </div>
                                 </div>
                             )}
+
+                            {error && (
+                                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                    {needsLogin ? (
+                                        <>
+                                            Inicia sesión para usar el asesor.{' '}
+                                            <a href="/login?callbackUrl=/ai-advisor" className="font-semibold underline">
+                                                Ir al login
+                                            </a>
+                                        </>
+                                    ) : (
+                                        'No se pudo obtener respuesta. Intenta de nuevo en un momento.'
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </ScrollArea>
                 </CardContent>
@@ -131,7 +158,7 @@ export default function AIAdvicePage() {
                         <div className="relative flex-1">
                             <Input
                                 value={input}
-                                onChange={handleInputChange}
+                                onChange={(e) => setInput(e.target.value)}
                                 placeholder="Escribe tu pregunta aquí..."
                                 className="h-12 w-full rounded-2xl border-slate-200 bg-white/80 pr-12 focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/60 shadow-inner"
                                 disabled={isLoading}

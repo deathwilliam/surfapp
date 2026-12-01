@@ -2,7 +2,9 @@
 # Script to seed the production database via the /api/admin/seed endpoint
 
 $VERCEL_URL = "https://surfapp-two.vercel.app"
-$SEED_KEY = "dev-key-change-in-production"
+# WIPES the production database. Needs SEED_KEY and ALLOW_PROD_SEED=true set in Vercel.
+$SEED_KEY = $env:SEED_KEY
+if (-not $SEED_KEY) { Write-Host "Set `$env:SEED_KEY first (same value as in Vercel)." -ForegroundColor Red; exit 1 }
 
 Write-Host "🌊 Seeding production database..." -ForegroundColor Blue
 
@@ -25,7 +27,7 @@ if ($result.success) {
     Write-Host ""
     Write-Host "You can now log in with:"
     Write-Host "  📧 carlos.martinez@example.com / password123"
-    Write-Host "  👑 admin@surfapp.com / admin123"
+    Write-Host "  👑 admin@surfapp.com / admin123  (CHANGE IT right after seeding)"
 } else {
     Write-Host "❌ Failed to seed database:" -ForegroundColor Red
     Write-Host $result.error

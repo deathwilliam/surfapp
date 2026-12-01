@@ -40,7 +40,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     include: { instructorProfile: true },
                 });
 
-                if (!user || !user.passwordHash) {
+                if (!user || !user.passwordHash || user.deletedAt) {
                     return null;
                 }
 

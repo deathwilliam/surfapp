@@ -174,7 +174,8 @@ Automated emails are sent for:
 
 The app uses NextAuth.js v5 with credentials provider. Passwords are hashed using bcrypt.
 
-Default test accounts (after seeding):
+Default test accounts after running `npm run db:seed` on a **local** database
+(the production admin password is different and is not in this repo):
 - **Admin:** admin@surfapp.com / admin123
 - **Instructor:** roberto.surf@example.com / password123
 - **Student:** carlos.martinez@example.com / password123

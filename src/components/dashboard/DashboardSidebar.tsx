@@ -63,8 +63,10 @@ export function DashboardSidebar() {
     ];
 
     const adminLinks = [
+        { href: '/dashboard/admin', label: 'Panel', icon: BarChart },
+        { href: '/dashboard/admin/users', label: 'Usuarios', icon: Users },
+        { href: '/dashboard/admin/instructors', label: 'Instructores', icon: Shield },
         { href: '/dashboard/admin/locations', label: 'Ubicaciones', icon: MapPin },
-        { href: '/dashboard/admin/stats', label: 'Estadísticas', icon: BarChart },
     ];
 
     let links = studentLinks;

@@ -3,6 +3,8 @@ import prisma from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
+class StatusConflictError extends Error {}
+
 export async function PATCH(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
@@ -115,9 +117,11 @@ export async function PATCH(
 
         // Update booking
         const updatedBooking = await prisma.$transaction(async (tx) => {
-            // Update booking status
-            const updated = await tx.booking.update({
-                where: { id },
+            // Compare-and-set on the status validated above, so two concurrent
+            // requests (e.g. double cancel) cannot both apply their side
+            // effects (availability decrement, totalClasses++).
+            const moved = await tx.booking.updateMany({
+                where: { id, status: booking.status },
                 data: {
                     status,
                     ...(status === BookingStatus.cancelled && {
@@ -126,6 +130,12 @@ export async function PATCH(
                         cancelledAt: new Date(),
                     }),
                 },
+            });
+            if (moved.count === 0) {
+                throw new StatusConflictError();
+            }
+            const updated = await tx.booking.findUniqueOrThrow({
+                where: { id },
                 include: {
                     instructor: { include: { user: true } },
                     student: true,
@@ -145,8 +155,8 @@ export async function PATCH(
 
             // If cancelled, restore availability
             if (status === BookingStatus.cancelled && booking.availabilityId) {
-                await tx.instructorAvailability.update({
-                    where: { id: booking.availabilityId },
+                await tx.instructorAvailability.updateMany({
+                    where: { id: booking.availabilityId, currentBookings: { gt: 0 } },
                     data: {
                         currentBookings: { decrement: 1 },
                         isAvailable: true,
@@ -185,7 +195,17 @@ export async function PATCH(
             });
 
             return updated;
+        }).catch((err) => {
+            if (err instanceof StatusConflictError) return null;
+            throw err;
         });
+
+        if (!updatedBooking) {
+            return NextResponse.json(
+                { error: 'La reserva cambió de estado mientras tanto. Recarga la página.' },
+                { status: 409 }
+            );
+        }
 
         // Send status update email
         try {

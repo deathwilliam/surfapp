@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import type { NextRequest } from 'next/server';
 
-// Secure Edge middleware using JWT token validation
+// Route protection (Next 16 "proxy", formerly middleware) using JWT validation
 // Validates session and role from cryptographically signed token
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
     const path = req.nextUrl.pathname;
 
     // Get JWT token (validates signature automatically).

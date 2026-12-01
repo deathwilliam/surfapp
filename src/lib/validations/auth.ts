@@ -34,7 +34,9 @@ export const registerSchema = z
             .regex(/^\+?[0-9\s-()]+$/, 'Número de teléfono inválido')
             .optional()
             .or(z.literal('')),
-        userType: z.nativeEnum(UserType),
+        // Never allow self-registration as admin: this schema is what
+        // /api/auth/register trusts for the role.
+        userType: z.enum([UserType.student, UserType.instructor]),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: 'Las contraseñas no coinciden',

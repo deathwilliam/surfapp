@@ -1,7 +1,9 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
-import { BookingStatus, PaymentStatus } from '@prisma/client';
+import { BookingStatus } from '@prisma/client';
+
+class SlotFullError extends Error {}
 
 export async function POST(req: Request) {
     try {
@@ -15,18 +17,20 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { instructorId, availabilityId } = body;
+        const { availabilityId } = body;
 
-        if (!instructorId || !availabilityId) {
+        if (!availabilityId || typeof availabilityId !== 'string') {
             return NextResponse.json(
                 { error: 'Faltan datos requeridos' },
                 { status: 400 }
             );
         }
 
-        // Check availability
+        // The slot is the source of truth for instructor, location and price.
+        // Never trust an instructorId sent by the client (price/assignment spoofing).
         const availability = await prisma.instructorAvailability.findUnique({
             where: { id: availabilityId },
+            include: { instructor: { select: { id: true, userId: true, hourlyRate: true } } },
         });
 
         if (!availability) {
@@ -36,55 +40,76 @@ export async function POST(req: Request) {
             );
         }
 
-        // Check if slot has availability
-        if (!availability.isAvailable || availability.currentBookings >= availability.maxStudents) {
+        if (availability.instructor.userId === session.user.id) {
             return NextResponse.json(
-                { error: 'Este horario ya no tiene disponibilidad' },
+                { error: 'No puedes reservar tu propio horario' },
                 { status: 400 }
             );
         }
 
-        // Create booking transaction
-        const booking = await prisma.$transaction(async (tx) => {
-            // Get instructor profile for pricing
-            const instructorProfile = await tx.instructorProfile.findUnique({
-                where: { userId: instructorId },
-                select: { hourlyRate: true, id: true },
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        if (availability.date < today) {
+            return NextResponse.json(
+                { error: 'Este horario ya pasó' },
+                { status: 400 }
+            );
+        }
+
+        const instructorId = availability.instructor.userId;
+
+        const booking = await prisma
+            .$transaction(async (tx) => {
+                // Atomic seat reservation: only succeeds while there is room,
+                // so two concurrent requests cannot overbook the slot.
+                const reserved = await tx.instructorAvailability.updateMany({
+                    where: {
+                        id: availabilityId,
+                        isAvailable: true,
+                        currentBookings: { lt: availability.maxStudents },
+                    },
+                    data: { currentBookings: { increment: 1 } },
+                });
+                if (reserved.count === 0) {
+                    throw new SlotFullError();
+                }
+
+                const slot = await tx.instructorAvailability.findUniqueOrThrow({
+                    where: { id: availabilityId },
+                    select: { currentBookings: true, maxStudents: true },
+                });
+                if (slot.currentBookings >= slot.maxStudents) {
+                    await tx.instructorAvailability.update({
+                        where: { id: availabilityId },
+                        data: { isAvailable: false },
+                    });
+                }
+
+                return tx.booking.create({
+                    data: {
+                        studentId: session.user.id,
+                        instructorId: availability.instructor.id,
+                        availabilityId,
+                        locationId: availability.locationId,
+                        bookingDate: availability.date,
+                        startTime: availability.startTime,
+                        endTime: availability.endTime,
+                        status: BookingStatus.pending,
+                        price: Number(availability.instructor.hourlyRate),
+                    },
+                });
+            })
+            .catch((err) => {
+                if (err instanceof SlotFullError) return null;
+                throw err;
             });
 
-            if (!instructorProfile) {
-                throw new Error('Perfil de instructor no encontrado');
-            }
-
-            // Calculate duration and price
-            const price = Number(instructorProfile.hourlyRate);
-
-            // 1. Create booking
-            const newBooking = await tx.booking.create({
-                data: {
-                    studentId: session.user.id,
-                    instructorId: instructorProfile.id,
-                    availabilityId,
-                    locationId: availability.locationId,
-                    bookingDate: availability.date,
-                    startTime: availability.startTime,
-                    endTime: availability.endTime,
-                    status: BookingStatus.pending,
-                    price,
-                },
-            });
-
-            // 2. Update availability
-            await tx.instructorAvailability.update({
-                where: { id: availabilityId },
-                data: {
-                    currentBookings: { increment: 1 },
-                    isAvailable: availability.currentBookings + 1 >= availability.maxStudents ? false : true,
-                },
-            });
-
-            return newBooking;
-        });
+        if (!booking) {
+            return NextResponse.json(
+                { error: 'Este horario ya no tiene disponibilidad' },
+                { status: 409 }
+            );
+        }
 
         // Send notification email to instructor
         try {
