@@ -81,11 +81,11 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
                                 onClick={() => setRating(star)}
                                 aria-label={`${star} ${t('reviewStarOfFive')}`}
                                 aria-pressed={star <= rating}
-                                className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                className="flex h-10 w-10 items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                                 <Star
                                     className={`h-8 w-8 ${star <= rating
-                                        ? 'fill-yellow-400 text-yellow-400'
+                                        ? 'fill-secondary text-secondary'
                                         : 'text-muted-foreground/30'
                                         }`}
                                 />
