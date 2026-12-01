@@ -39,7 +39,7 @@ export default async function AdminUsersPage() {
                 </p>
             </div>
 
-            <div className="rounded-md border">
+            <div className="rounded-md border overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -68,7 +68,7 @@ export default async function AdminUsersPage() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                                    <Badge variant="outline">
                                         <T k="statusActive" />
                                     </Badge>
                                 </TableCell>
@@ -77,6 +77,13 @@ export default async function AdminUsersPage() {
                                 </TableCell>
                             </TableRow>
                         ))}
+                        {users.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                                    <T k="adminUsersEmpty" />
+                                </TableCell>
+                            </TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </div>

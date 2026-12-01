@@ -17,6 +17,7 @@ import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { LoadingInline } from '@/components/common/LoadingSpinner';
 
 interface Instructor {
     id: string;
@@ -36,24 +37,29 @@ export default function AdminInstructorsPage() {
     const { t } = useLanguage();
     const [instructors, setInstructors] = useState<Instructor[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [processingId, setProcessingId] = useState<string | null>(null);
 
     const fetchInstructors = useCallback(async () => {
+        setLoading(true);
+        setLoadError(false);
         try {
             const response = await fetch('/api/admin/users?userType=instructor');
-            if (response.ok) {
-                const data: AdminUser[] = await response.json();
-                setInstructors(data.flatMap((u) => u.instructorProfile ? [{
-                    id: u.instructorProfile.id,
-                    user: u,
-                    experience: u.instructorProfile.experienceYears || 0,
-                    certifications: Array.isArray(u.instructorProfile.certifications)
-                        ? u.instructorProfile.certifications.filter((item): item is string => typeof item === 'string') : [],
-                    isVerified: u.instructorProfile.isVerified
-                }] : []));
+            if (!response.ok) {
+                throw new Error(t('adminInstructorsLoadError'));
             }
+            const data: AdminUser[] = await response.json();
+            setInstructors(data.flatMap((u) => u.instructorProfile ? [{
+                id: u.instructorProfile.id,
+                user: u,
+                experience: u.instructorProfile.experienceYears || 0,
+                certifications: Array.isArray(u.instructorProfile.certifications)
+                    ? u.instructorProfile.certifications.filter((item): item is string => typeof item === 'string') : [],
+                isVerified: u.instructorProfile.isVerified
+            }] : []));
         } catch (error) {
             console.error('Error fetching instructors:', error);
+            setLoadError(true);
             toast.error(t('adminInstructorsLoadError'));
         } finally {
             setLoading(false);
@@ -88,7 +94,18 @@ export default function AdminInstructorsPage() {
         }
     };
 
-    if (loading) return <div>{t('loading')}</div>;
+    if (loading) return <LoadingInline message={t('loading')} />;
+
+    if (loadError) {
+        return (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                <p className="text-sm text-destructive">{t('adminInstructorsLoadError')}</p>
+                <Button variant="outline" size="sm" onClick={() => void fetchInstructors()}>
+                    {t('retry')}
+                </Button>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6">
@@ -99,7 +116,7 @@ export default function AdminInstructorsPage() {
                 </p>
             </div>
 
-            <div className="rounded-md border">
+            <div className="rounded-md border overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -142,9 +159,10 @@ export default function AdminInstructorsPage() {
                                     {!instructor.isVerified && (
                                         <div className="flex justify-end gap-2">
                                             <Button
-                                                size="sm"
+                                                size="icon"
                                                 variant="outline"
-                                                className="h-8 w-8 p-0 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                                aria-label={t('adminVerifyAria')}
+                                                className="h-10 w-10"
                                                 onClick={() => verifyInstructor(instructor.id, true)}
                                                 disabled={!!processingId}
                                             >
@@ -159,6 +177,13 @@ export default function AdminInstructorsPage() {
                                 </TableCell>
                             </TableRow>
                         ))}
+                        {instructors.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                                    {t('adminInstructorsEmpty')}
+                                </TableCell>
+                            </TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </div>
