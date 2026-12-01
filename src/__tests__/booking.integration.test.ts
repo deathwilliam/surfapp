@@ -59,7 +59,7 @@ async function createBooking(status: BookingStatus) {
     return prisma.booking.create({ data: {
         studentId: ids.student, instructorId: ids.profile, locationId: ids.location,
         availabilityId: ids.slot, bookingDate: new Date('2026-11-30T00:00:00Z'),
-        startTime: new Date('1970-01-01T09:00:00Z'), endTime: new Date('1970-01-01T10:00:00Z'),
+        startTime: new Date('1970-01-01T19:00:00Z'), endTime: new Date('1970-01-01T20:00:00Z'),
         price: 35, status,
     } });
 }
@@ -88,8 +88,8 @@ beforeEach(async () => {
     await prisma.location.create({ data: { id: ids.location, name: 'Test Beach', address: 'Test', city: 'Test', country: 'SV', latitude: 0, longitude: 0 } });
     await prisma.instructorAvailability.create({ data: {
         id: ids.slot, instructorId: ids.profile, locationId: ids.location,
-        date: new Date('2026-11-30T00:00:00Z'), startTime: new Date('1970-01-01T09:00:00Z'),
-        endTime: new Date('1970-01-01T10:00:00Z'), maxStudents: 1,
+        date: new Date('2026-11-30T00:00:00Z'), startTime: new Date('1970-01-01T19:00:00Z'),
+        endTime: new Date('1970-01-01T20:00:00Z'), maxStudents: 1,
     } });
     login('student');
 });
@@ -117,6 +117,32 @@ describe('POST /api/bookings with real Postgres', () => {
     it('rejects dates before today in El Salvador', async () => {
         await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { date: new Date('2026-11-29T00:00:00Z') } });
         expect((await reserve()).status).toBe(400);
+    });
+    it('rejects a slot from earlier today that already started, without reserving the seat', async () => {
+        // Now is Nov 30 18:01 in El Salvador; this slot started at 09:00.
+        await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { startTime: new Date('1970-01-01T09:00:00Z'), endTime: new Date('1970-01-01T10:00:00Z') } });
+        const response = await reserve();
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: 'Este horario ya pasó' });
+        expect(await prisma.booking.count()).toBe(0);
+        expect(await prisma.instructorAvailability.findUniqueOrThrow({ where: { id: ids.slot } })).toMatchObject({ currentBookings: 0 });
+    });
+    it('rejects a slot starting at the current minute', async () => {
+        await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { startTime: new Date('1970-01-01T18:01:00Z') } });
+        expect((await reserve()).status).toBe(400);
+    });
+    it('accepts an early slot tomorrow', async () => {
+        await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { date: new Date('2026-12-01T00:00:00Z'), startTime: new Date('1970-01-01T06:00:00Z') } });
+        expect((await reserve()).status).toBe(201);
+    });
+    it('uses the El Salvador clock, not UTC, near midnight', async () => {
+        // 05:59Z on Dec 1 is still Nov 30 23:59 in El Salvador: a 23:30 slot of Nov 30 has started,
+        // while a Dec 1 00:30 slot has not, even though UTC already says Dec 1 05:59.
+        vi.setSystemTime(new Date('2026-12-01T05:59:00Z'));
+        await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { startTime: new Date('1970-01-01T23:30:00Z') } });
+        expect((await reserve()).status).toBe(400);
+        await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { date: new Date('2026-12-01T00:00:00Z'), startTime: new Date('1970-01-01T00:30:00Z') } });
+        expect((await reserve()).status).toBe(201);
     });
     it('rejects full slots even if isAvailable is stale', async () => {
         await prisma.instructorAvailability.update({ where: { id: ids.slot }, data: { currentBookings: 1 } });
