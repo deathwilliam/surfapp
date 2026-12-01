@@ -75,9 +75,9 @@ export default async function StudentDashboard() {
 
     return (
         <div className="container py-10">
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="font-heading text-3xl font-bold text-primary">
+                    <h1 className="font-heading text-3xl font-bold text-foreground">
                         <T k="studentGreeting" /> {session.user.firstName}! 👋
                     </h1>
                     <p className="text-muted-foreground">
@@ -85,7 +85,7 @@ export default async function StudentDashboard() {
                     </p>
                 </div>
                 <Link href="/search">
-                    <Button className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white shadow-md transition-all hover:scale-105">
+                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md transition-colors">
                         <T k="newBooking" />
                     </Button>
                 </Link>
@@ -93,7 +93,7 @@ export default async function StudentDashboard() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {/* Upcoming Classes Stat */}
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="upcomingClasses" /></CardTitle>
                         <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -109,7 +109,7 @@ export default async function StudentDashboard() {
                 </Card>
 
                 {/* Completed Classes Stat */}
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="studentCompletedClasses" /></CardTitle>
                         <Award className="h-4 w-4 text-muted-foreground" />
@@ -123,7 +123,7 @@ export default async function StudentDashboard() {
                 </Card>
 
                 {/* Total Spent Stat */}
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="studentTotalSpent" /></CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -140,9 +140,9 @@ export default async function StudentDashboard() {
             <div className="mt-10 grid gap-6 md:grid-cols-2">
                 {/* Next Lesson Card */}
                 <div>
-                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="studentNextClass" /></h2>
+                    <h2 className="mb-4 font-heading text-2xl font-bold text-foreground"><T k="studentNextClass" /></h2>
                     {nextBooking ? (
-                        <Card className="border-blue-200 shadow-md bg-white">
+                        <Card className="border-border shadow-md bg-card">
                             <CardHeader>
                                 <div className="flex items-start justify-between">
                                     <div className="flex gap-4">
@@ -235,11 +235,11 @@ export default async function StudentDashboard() {
 
                 {/* Recent Activity / Tips */}
                 <div>
-                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="studentTipTitle" /></h2>
-                    <Card className="h-full bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
+                    <h2 className="mb-4 font-heading text-2xl font-bold text-foreground"><T k="studentTipTitle" /></h2>
+                    <Card className="h-full bg-muted/40 border-border">
                         <CardContent className="flex h-full flex-col justify-center p-6">
-                            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                                <TrendingUp className="h-6 w-6 text-primary" />
+                            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-secondary/15">
+                                <TrendingUp className="h-6 w-6 text-secondary" />
                             </div>
                             <h3 className="mb-2 text-lg font-bold"><T k="studentTipHeading" /></h3>
                             <p className="text-muted-foreground">

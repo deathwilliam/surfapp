@@ -128,7 +128,7 @@ export default async function InstructorBookingsPage() {
                         {todayBookings.map((booking) => (
                             <Card key={booking.id} className="border-primary">
                                 <CardContent className="pt-6">
-                                    <div className="flex items-start justify-between">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="flex gap-4">
                                             <Avatar className="h-12 w-12">
                                                 <AvatarImage
@@ -187,7 +187,7 @@ export default async function InstructorBookingsPage() {
                         {upcomingBookings.map((booking) => (
                             <Card key={booking.id}>
                                 <CardContent className="pt-6">
-                                    <div className="flex items-start justify-between">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="flex gap-4">
                                             <Avatar className="h-12 w-12">
                                                 <AvatarImage
@@ -242,7 +242,7 @@ export default async function InstructorBookingsPage() {
                                                     ? <T k="statusConfirmed" />
                                                     : <T k="statusPending" />}
                                             </Badge>
-                                            <p className="mt-2 font-semibold text-primary">
+                                            <p className="mt-2 font-semibold text-foreground">
                                                 ${Number(booking.price)}
                                             </p>
                                             <Link href={`/bookings/${booking.id}/chat`}>
