@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Bell } from 'lucide-react';
+import { useVisibilityPolling } from '@/hooks/useVisibilityPolling';
 import { Button } from '@/components/ui/button';
 import {
     Popover,
@@ -34,15 +35,7 @@ export function NotificationBell() {
     const [unreadCount, setUnreadCount] = useState(0);
     const [isOpen, setIsOpen] = useState(false);
 
-    useEffect(() => {
-        if (session?.user) {
-            fetchNotifications();
-            const interval = setInterval(fetchNotifications, 30000);
-            return () => clearInterval(interval);
-        }
-    }, [session]);
-
-    const fetchNotifications = async () => {
+    const fetchNotifications = useCallback(async () => {
         try {
             const response = await fetch('/api/notifications');
             if (response.ok) {
@@ -53,7 +46,9 @@ export function NotificationBell() {
         } catch (error) {
             console.error('Error fetching notifications:', error);
         }
-    };
+    }, []);
+
+    useVisibilityPolling(fetchNotifications, 60_000, Boolean(session?.user?.id));
 
     const markAsRead = async (id: string) => {
         try {

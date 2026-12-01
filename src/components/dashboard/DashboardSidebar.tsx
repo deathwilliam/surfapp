@@ -18,9 +18,10 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { UserType } from '@prisma/client';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { useVisibilityPolling } from '@/hooks/useVisibilityPolling';
 
 export function DashboardSidebar() {
     const pathname = usePathname();
@@ -29,24 +30,19 @@ export function DashboardSidebar() {
     const { t } = useLanguage();
     const [unreadMessages, setUnreadMessages] = useState(0);
 
-    useEffect(() => {
-        if (session?.user) {
-            const fetchUnread = async () => {
-                try {
-                    const res = await fetch('/api/messages/unread');
-                    if (res.ok) {
-                        const data = await res.json();
-                        setUnreadMessages(data.count);
-                    }
-                } catch (e) {
-                    console.error(e);
-                }
-            };
-            fetchUnread();
-            const interval = setInterval(fetchUnread, 10000); // 10s poll
-            return () => clearInterval(interval);
+    const fetchUnread = useCallback(async () => {
+        try {
+            const res = await fetch('/api/messages/unread');
+            if (res.ok) {
+                const data = await res.json();
+                setUnreadMessages(data.count);
+            }
+        } catch (e) {
+            console.error(e);
         }
-    }, [session]);
+    }, []);
+
+    useVisibilityPolling(fetchUnread, 30_000, Boolean(session?.user?.id));
 
     const instructorLinks = [
         { href: '/dashboard/instructor', label: t('dashboard'), icon: LayoutDashboard },
