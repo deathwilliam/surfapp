@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { NextRequest, NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
@@ -64,6 +65,9 @@ export async function PATCH(
                 break;
 
             case BookingStatus.cancelled:
+                if (booking.status === BookingStatus.cancelled) {
+                    return NextResponse.json({ error: 'La reserva ya fue cancelada' }, { status: 409 });
+                }
                 // Both can cancel, but only pending or confirmed bookings
                 if (booking.status !== BookingStatus.pending && booking.status !== BookingStatus.confirmed) {
                     return NextResponse.json(
@@ -210,7 +214,7 @@ export async function PATCH(
         // Send status update email
         try {
             if (process.env.RESEND_API_KEY) {
-                const { resend } = await import('@/lib/resend');
+                const { resend, getEmailFrom, buildAppUrl } = await import('@/lib/resend');
                 const { BookingStatusEmail } = await import('@/components/emails/BookingStatusEmail');
 
                 // Determine recipient
@@ -220,60 +224,48 @@ export async function PATCH(
                 if (status === BookingStatus.cancelled) {
                     // Send to Student
                     await resend.emails.send({
-                        from: 'SurfConnect <bookings@resend.dev>',
+                        from: getEmailFrom(),
                         to: booking.student.email,
                         subject: `Reserva Cancelada`,
                         react: BookingStatusEmail({
                             userName: booking.student.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                         }),
                     });
 
                     // Send to Instructor
                     await resend.emails.send({
-                        from: 'SurfConnect <bookings@resend.dev>',
+                        from: getEmailFrom(),
                         to: booking.instructor.user.email,
                         subject: `Reserva Cancelada - ${booking.student.firstName} ${booking.student.lastName}`,
                         react: BookingStatusEmail({
                             userName: booking.instructor.user.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
-                            dashboardUrl: 'https://surfapp-two.vercel.app/dashboard/instructor/bookings',
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
+                            dashboardUrl: buildAppUrl('/dashboard/instructor/bookings'),
                         }),
                     });
-                } else if (['confirmed', 'completed'].includes(status)) {
-                    // Send to recipient
-                    const dashboardUrl = isInstructor
-                        ? 'https://surfapp-two.vercel.app/dashboard/instructor/bookings' // Instructor confirmed/completed -> student gets email -> student link
-                        : 'https://surfapp-two.vercel.app/bookings'; // Student confirmed? (not possible usually for student to confirm) -> instructor gets email
-
-                    // Wait, logic check:
-                    // If instructor confirms, student gets email. Link should be student dashboard.
-                    // If instructor completes, student gets email. Link should be student dashboard.
-                    // `recipient` is defined as: const recipient = isInstructor ? booking.student : booking.instructor.user;
-
-                    // So if isInstructor (instructor action), recipient is student. Student needs /bookings.
-                    // If !isInstructor (student action - rare for confirm/complete??), recipient is instructor. Instructor needs /dashboard/instructor/bookings.
-
+                } else if (status === 'confirmed' || status === 'completed') {
+                    // Instructor action -> the student is notified, and vice versa.
                     const targetUrl = isInstructor
-                        ? 'https://surfapp-two.vercel.app/bookings'
-                        : 'https://surfapp-two.vercel.app/dashboard/instructor/bookings';
+                        ? buildAppUrl('/bookings')
+                        : buildAppUrl('/dashboard/instructor/bookings');
 
                     await resend.emails.send({
-                        from: 'SurfConnect <bookings@resend.dev>',
+                        from: getEmailFrom(),
                         to: recipient.email,
                         subject: `Actualización de Reserva: ${status === 'confirmed' ? 'Confirmada' : 'Completada'}`,
                         react: BookingStatusEmail({
                             userName: recipient.firstName,
-                            status: status as any,
+                            status,
                             instructorName: booking.instructor.user.firstName,
-                            date: new Date(booking.bookingDate).toLocaleDateString('es-ES'),
-                            time: `${new Date(booking.startTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${new Date(booking.endTime).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`,
+                            date: formatSlotDate(booking.bookingDate),
+                            time: `${formatSlotTime(booking.startTime)} - ${formatSlotTime(booking.endTime)}`,
                             dashboardUrl: targetUrl,
                         }),
                     });

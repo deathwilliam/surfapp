@@ -48,9 +48,15 @@ A full-stack surf instructor booking platform connecting students with certified
 3. **Set up environment variables**
    
    Create a `.env` file in the root directory:
+   **Never point your local `.env` at the production database.** Use a local
+   Postgres (or a Neon dev branch):
+   ```bash
+   docker run -d --name surfapp-db -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=surfapp -p 5432:5432 postgres:16-alpine
+   ```
+
    ```env
-   # Database
-   DATABASE_URL="postgresql://user:password@localhost:5432/surfapp"
+   # Database (local)
+   DATABASE_URL="postgresql://postgres:dev@localhost:5432/surfapp"
    
    # NextAuth
    AUTH_SECRET="your-secret-key-here"
@@ -63,15 +69,17 @@ A full-stack surf instructor booking platform connecting students with certified
 
 4. **Set up the database**
    ```bash
-   # Generate Prisma Client
+   # Apply migrations and generate Prisma Client
+   npm run db:deploy
    npm run db:generate
-   
-   # Push schema to database
-   npm run db:push
-   
-   # Seed the database with sample data
+
+   # Seed the database with sample data (wipes it first)
    npm run db:seed
    ```
+
+   `db:seed`, `db:reset`, `db:push` and `db:migrate` refuse to run when
+   `DATABASE_URL` is not a local host (`scripts/guard-db.mjs`). Set
+   `ALLOW_REMOTE_DB=true` for one command only if you really mean it.
 
 5. **Run the development server**
    ```bash
@@ -87,11 +95,13 @@ A full-stack surf instructor booking platform connecting students with certified
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
 - `npm run db:generate` - Generate Prisma Client
-- `npm run db:push` - Push schema changes to database
-- `npm run db:migrate` - Run database migrations
-- `npm run db:seed` - Seed database with sample data
+- `npm run test` - Run Vitest
+- `npm run db:deploy` - Apply pending migrations (`prisma migrate deploy`; the only command for production)
+- `npm run db:migrate` - Create a new migration in development (local DB only)
+- `npm run db:push` - Push the schema without a migration (local prototyping only)
+- `npm run db:seed` - Wipe and seed sample data (local DB only)
 - `npm run db:studio` - Open Prisma Studio
-- `npm run db:reset` - Reset database
+- `npm run db:reset` - Drop, re-migrate and seed (local DB only)
 
 ## 🗄️ Database Schema
 
@@ -125,6 +135,21 @@ Make sure to add these in your Vercel project settings:
 - `NEXTAUTH_URL` - Your production URL
 - `RESEND_API_KEY` - Your Resend API key
 - `RESEND_FROM_EMAIL` - Your verified sender email
+- `NEXT_PUBLIC_APP_URL` - Public base URL (used in emails)
+- `AI_GATEWAY_API_KEY` - Vercel AI Gateway key for the AI advisor
+- `SEED_KEY` / `ALLOW_PROD_SEED` - Leave unset. `/api/admin/seed` wipes the
+  database and stays disabled unless both are set.
+
+### Database changes in production
+
+The Vercel build does not run migrations. After merging a PR that adds a
+migration, apply it once from a trusted machine (migrations must be
+additive or backwards compatible, because the old deployment keeps running
+until the new one is live):
+
+```bash
+DATABASE_URL="<production url>" npm run db:deploy
+```
 
 ## 🏖️ Featured Beaches
 
@@ -179,6 +204,32 @@ Default test accounts after running `npm run db:seed` on a **local** database
 - **Admin:** admin@surfapp.com / admin123
 - **Instructor:** roberto.surf@example.com / password123
 - **Student:** carlos.martinez@example.com / password123
+
+## Isolated regression tests
+
+Integration tests require disposable PostgreSQL 16. They reject missing or
+non-local `TEST_DATABASE_URL` values and never fall back to `.env`.
+The database must be named `surf_test` with user `surf_test`; tests delete its
+fixtures between cases. Do not point these commands at an existing database.
+
+```powershell
+docker run --detach --rm --name surf-test --publish 127.0.0.1:15432:5432 --env POSTGRES_USER=surf_test --env POSTGRES_PASSWORD=surf_test --env POSTGRES_DB=surf_test postgres:16
+$env:DATABASE_URL = 'postgresql://surf_test:surf_test@127.0.0.1:15432/surf_test'
+$env:TEST_DATABASE_URL = $env:DATABASE_URL
+npm ci
+npx prisma migrate deploy
+npx tsc --noEmit
+npm run lint
+npx vitest run
+docker stop surf-test
+Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL
+```
+
+Wait until `docker exec surf-test pg_isready -U surf_test -d surf_test` succeeds
+before applying migrations. CI provisions and health-checks this database
+automatically. Unit tests alone can be run with `npx vitest run --exclude
+'**/*.integration.test.ts'`. Build verification uses dummy service credentials
+as listed in `.github/workflows/ci.yml`.
 
 ## 📱 Responsive Design
 

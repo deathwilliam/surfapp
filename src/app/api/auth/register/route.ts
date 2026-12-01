@@ -2,10 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { hashPassword } from '@/lib/password';
 import { registerSchema } from '@/lib/validations/auth';
-import { UserType } from '@prisma/client';
+import { Prisma, UserType } from '@prisma/client';
+import { ZodError } from 'zod';
+import { getClientIp, LIMITS, rateLimit, tooManyRequests } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
     try {
+        const limited = await rateLimit(
+            `register:ip:${getClientIp(request)}`,
+            LIMITS.registerPerIp.limit,
+            LIMITS.registerPerIp.window
+        );
+        if (!limited.ok) {
+            return tooManyRequests(limited, 'Demasiados registros desde esta conexión. Intenta más tarde.');
+        }
+
         const body = await request.json();
 
         // Validate input
@@ -59,19 +70,14 @@ export async function POST(request: NextRequest) {
 
         // Send welcome email
         try {
-            if (process.env.RESEND_API_KEY) {
-                const { resend } = await import('@/lib/resend');
-                const { WelcomeEmail } = await import('@/components/emails/WelcomeEmail');
+            const { sendEmail } = await import('@/lib/resend');
+            const { WelcomeEmail } = await import('@/components/emails/WelcomeEmail');
 
-                await resend.emails.send({
-                    from: 'SurfConnect <onboarding@resend.dev>',
-                    to: user.email,
-                    subject: '¡Bienvenido a SurfConnect!',
-                    react: WelcomeEmail({ firstName: user.firstName }),
-                });
-            } else {
-                // console.log('RESEND_API_KEY not found, skipping email');
-            }
+            await sendEmail({
+                to: user.email,
+                subject: '¡Bienvenido a SurfConnect!',
+                react: WelcomeEmail({ firstName: user.firstName }),
+            });
         } catch (emailError) {
             console.error('Error sending welcome email:', emailError);
             // Don't block registration if email fails
@@ -84,28 +90,27 @@ export async function POST(request: NextRequest) {
             },
             { status: 201 }
         );
-    } catch (error: any) {
-        console.error('Registration error:', error);
-
-        // Handle Zod validation errors
-        if (error.name === 'ZodError') {
+    } catch (error) {
+        // Handle Zod validation errors (expected: not logged as server errors)
+        if (error instanceof ZodError) {
             return NextResponse.json(
                 {
                     error: 'Datos inválidos',
-                    details: error.errors,
+                    details: error.issues,
                 },
                 { status: 400 }
             );
         }
 
-        // Handle Prisma errors
-        if (error.code === 'P2002') {
+        // Unique email raced with another registration
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
             return NextResponse.json(
                 { error: 'Este email ya está registrado' },
                 { status: 400 }
             );
         }
 
+        console.error('Registration error:', error);
         return NextResponse.json(
             { error: 'Error al registrar usuario' },
             { status: 500 }

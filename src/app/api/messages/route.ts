@@ -1,6 +1,20 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { LIMITS, rateLimit, tooManyRequests } from '@/lib/rate-limit';
+import { visibleMessagesFor } from '@/lib/messages';
+import { z } from 'zod';
+
+const MAX_MESSAGE_LENGTH = 2000;
+
+const sendSchema = z.object({
+    bookingId: z.string().uuid(),
+    messageText: z
+        .string()
+        .trim()
+        .min(1, 'El mensaje está vacío')
+        .max(MAX_MESSAGE_LENGTH, `El mensaje no puede superar ${MAX_MESSAGE_LENGTH} caracteres`),
+});
 
 export async function GET(request: Request) {
     const session = await auth();
@@ -9,25 +23,18 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const bookingId = searchParams.get('bookingId');
+    const parsedId = z.string().uuid().safeParse(searchParams.get('bookingId'));
 
-    if (!bookingId) {
-        // If no bookingId, return list of conversations (bookings with messages)
-        // This is a bit complex, so for MVP let's focus on messages for a booking
-        // Or we can implement a separate /api/conversations endpoint
-        return NextResponse.json({ error: 'Booking ID required' }, { status: 400 });
+    if (!parsedId.success) {
+        return NextResponse.json({ error: 'Booking ID inválido' }, { status: 400 });
     }
+    const bookingId = parsedId.data;
 
     try {
         // Verify user is part of the booking
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
-            include: {
-                student: true,
-                instructor: {
-                    include: { user: true }
-                }
-            }
+            select: { studentId: true, instructor: { select: { userId: true } } },
         });
 
         if (!booking) {
@@ -42,7 +49,7 @@ export async function GET(request: Request) {
         }
 
         const messages = await prisma.message.findMany({
-            where: { bookingId },
+            where: { bookingId, ...visibleMessagesFor(session.user.id) },
             orderBy: { createdAt: 'asc' },
             include: {
                 sender: {
@@ -72,23 +79,29 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    try {
-        const body = await request.json();
-        const { bookingId, messageText } = body;
+    const limited = await rateLimit(
+        `messages:user:${session.user.id}`,
+        LIMITS.messagesPerUser.limit,
+        LIMITS.messagesPerUser.window
+    );
+    if (!limited.ok) {
+        return tooManyRequests(limited, 'Estás enviando mensajes demasiado rápido.');
+    }
 
-        if (!bookingId || !messageText) {
+    try {
+        const parsed = sendSchema.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) {
             return NextResponse.json(
-                { error: 'Missing required fields' },
+                { error: parsed.error.issues[0]?.message ?? 'Datos inválidos' },
                 { status: 400 }
             );
         }
+        const { bookingId, messageText } = parsed.data;
 
         // Verify booking and determine receiver
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
-            include: {
-                instructor: true,
-            },
+            select: { studentId: true, instructor: { select: { userId: true } } },
         });
 
         if (!booking) {

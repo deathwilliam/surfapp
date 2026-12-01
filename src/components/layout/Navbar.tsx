@@ -29,10 +29,12 @@ export function Navbar() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    // Close mobile menu on route change
-    useEffect(() => {
+    // Reset before rendering children when navigation changes.
+    const [previousPath, setPreviousPath] = useState(pathname);
+    if (pathname !== previousPath) {
+        setPreviousPath(pathname);
         setIsMobileMenuOpen(false);
-    }, [pathname]);
+    }
 
     const isActive = (path: string) => pathname === path;
 
@@ -117,7 +119,7 @@ export function Navbar() {
                 <button
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     className="md:hidden p-2 hover:bg-accent rounded-md transition-colors"
-                    aria-label="Toggle menu"
+                    aria-label={t('toggleMenu')}
                 >
                     {isMobileMenuOpen ? (
                         <X className="h-6 w-6" />

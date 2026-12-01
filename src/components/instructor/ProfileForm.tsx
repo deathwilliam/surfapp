@@ -19,12 +19,16 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Save } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { StudentLevel } from '@prisma/client';
+import { STUDENT_LEVELS, STUDENT_LEVEL_LABELS } from '@/lib/student-levels';
 
 const profileSchema = z.object({
     bio: z.string().min(10, 'La biografía debe tener al menos 10 caracteres'),
     experienceYears: z.number().min(0, 'Los años de experiencia no pueden ser negativos'),
     hourlyRate: z.number().min(1, 'El precio por hora debe ser mayor a 0'),
     specialties: z.string().min(1, 'Debes agregar al menos una especialidad'),
+    levels: z.array(z.enum(['beginner', 'intermediate', 'advanced'])).min(1, 'Selecciona al menos un nivel'),
 });
 
 type ProfileFormValues = {
@@ -32,6 +36,7 @@ type ProfileFormValues = {
     experienceYears: number;
     hourlyRate: number;
     specialties: string;
+    levels: StudentLevel[];
 };
 
 interface ProfileFormProps {
@@ -40,6 +45,7 @@ interface ProfileFormProps {
         experienceYears: number;
         hourlyRate: number;
         specialties: string[];
+        levels: StudentLevel[];
         locations: { id: string; name: string }[];
     };
     availableLocations: { id: string; name: string }[];
@@ -56,6 +62,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
             experienceYears: initialData.experienceYears || 0,
             hourlyRate: initialData.hourlyRate || 0,
             specialties: initialData.specialties.join(', '),
+            levels: initialData.levels,
         },
     });
 
@@ -163,6 +170,37 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                             </FormControl>
                             <FormDescription>
                                 Ej: Principiantes, Intermedios, Olas Grandes
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="levels"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Niveles que enseñas</FormLabel>
+                            <div className="flex flex-wrap gap-6">
+                                {STUDENT_LEVELS.map((level) => (
+                                    <label key={level} className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={(field.value ?? []).includes(level)}
+                                            onCheckedChange={(checked) =>
+                                                field.onChange(
+                                                    checked
+                                                        ? [...(field.value ?? []), level]
+                                                        : (field.value ?? []).filter((l) => l !== level)
+                                                )
+                                            }
+                                        />
+                                        {STUDENT_LEVEL_LABELS[level]}
+                                    </label>
+                                ))}
+                            </div>
+                            <FormDescription>
+                                Los alumnos filtran la búsqueda por estos niveles.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>

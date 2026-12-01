@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { STUDENT_LEVELS, STUDENT_LEVEL_LABELS } from '@/lib/student-levels';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -12,7 +13,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { StudentLevel } from '@prisma/client';
 import { MapPin, DollarSign, TrendingUp, Filter, X } from 'lucide-react';
 
 interface SearchFiltersProps {
@@ -30,15 +30,18 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
     ]);
     const [level, setLevel] = useState(searchParams.get('level') || 'all');
 
-    // Update local state when URL params change
-    useEffect(() => {
+    // Reset draft filters before rendering children when the URL changes.
+    const query = searchParams.toString();
+    const [previousQuery, setPreviousQuery] = useState(query);
+    if (query !== previousQuery) {
+        setPreviousQuery(query);
         setLocation(searchParams.get('locationId') || 'all');
         setPriceRange([
             Number(searchParams.get('minPrice')) || 0,
             Number(searchParams.get('maxPrice')) || 100,
         ]);
         setLevel(searchParams.get('level') || 'all');
-    }, [searchParams]);
+    }
 
     const applyFilters = () => {
         const params = new URLSearchParams();
@@ -116,10 +119,8 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
                     </div>
                 </div>
 
-                {/* Level Filter: hidden until instructors have a structured `levels`
-                    field. `specialties` is free text ("Principiantes", "Longboard"),
-                    so filtering it by StudentLevel never matches anyone. */}
-                <div className="hidden space-y-2">
+                {/* Level Filter: matches InstructorProfile.levels */}
+                <div className="space-y-2">
                     <Label className="flex items-center gap-2 text-sm font-medium">
                         <TrendingUp className="h-4 w-4 text-cyan-600" />
                         Nivel
@@ -130,9 +131,9 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todos los niveles</SelectItem>
-                            {Object.values(StudentLevel).map((lvl) => (
+                            {STUDENT_LEVELS.map((lvl) => (
                                 <SelectItem key={lvl} value={lvl}>
-                                    {lvl}
+                                    {STUDENT_LEVEL_LABELS[lvl]}
                                 </SelectItem>
                             ))}
                         </SelectContent>

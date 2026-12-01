@@ -74,6 +74,9 @@ model InstructorProfile {
   experienceYears       Int?     @map("experience_years")
   certifications        Json?    @default("[]")
   specialties           Json?    @default("[]")
+  // Student levels the instructor teaches. `specialties` is free text and
+  // cannot be filtered by level.
+  levels                StudentLevel[] @default([])
   hourlyRate            Decimal  @map("hourly_rate") @db.Decimal(10, 2)
   isVerified            Boolean  @default(false) @map("is_verified")
   verificationDocuments Json?    @default("[]") @map("verification_documents")
@@ -230,6 +233,9 @@ model Message {
   isRead      Boolean   @default(false) @map("is_read")
   readAt      DateTime? @map("read_at")
   createdAt   DateTime  @default(now()) @map("created_at")
+  // "Clear chat" hides messages per participant instead of deleting them.
+  hiddenBySenderAt   DateTime? @map("hidden_by_sender_at")
+  hiddenByReceiverAt DateTime? @map("hidden_by_receiver_at")
 
   booking  Booking @relation(fields: [bookingId], references: [id])
   sender   User    @relation("SentMessages", fields: [senderId], references: [id])
@@ -260,4 +266,13 @@ model Notification {
   @@map("notifications")
 }
 
+// Fixed-window rate limit counters (see src/lib/rate-limit.ts). Stored in
+// Postgres so limits hold across serverless instances.
+model RateLimit {
+  key         String   @id @db.VarChar(255)
+  windowStart DateTime @map("window_start")
+  count       Int      @default(0)
 
+  @@index([windowStart])
+  @@map("rate_limits")
+}

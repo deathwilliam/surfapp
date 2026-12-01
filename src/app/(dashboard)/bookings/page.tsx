@@ -7,6 +7,7 @@ import { Calendar, Clock, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { ReviewModal } from '@/components/reviews/ReviewModal';
 import { format } from 'date-fns';
+import { slotWallClock } from '@/lib/dates';
 import { es } from 'date-fns/locale';
 import { BookingStatus } from '@prisma/client';
 import { BookingActions } from '@/components/booking/BookingActions';
@@ -108,7 +109,7 @@ export default async function StudentBookingsPage() {
                                         <div className="flex items-center gap-2 text-sm">
                                             <Calendar className="h-4 w-4 text-muted-foreground" />
                                             <span>
-                                                {format(new Date(booking.bookingDate), "EEEE d 'de' MMMM", {
+                                                {format(slotWallClock(booking.bookingDate), "EEEE d 'de' MMMM", {
                                                     locale: es,
                                                 })}
                                             </span>
@@ -116,8 +117,8 @@ export default async function StudentBookingsPage() {
                                         <div className="flex items-center gap-2 text-sm">
                                             <Clock className="h-4 w-4 text-muted-foreground" />
                                             <span>
-                                                {format(new Date(booking.startTime), 'HH:mm')} -{' '}
-                                                {format(new Date(booking.endTime), 'HH:mm')}
+                                                {format(slotWallClock(booking.startTime), 'HH:mm')} -{' '}
+                                                {format(slotWallClock(booking.endTime), 'HH:mm')}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-2 text-sm">
@@ -211,7 +212,7 @@ export default async function StudentBookingsPage() {
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Calendar className="h-4 w-4" />
                                             <span>
-                                                {format(new Date(booking.bookingDate), "d 'de' MMMM, yyyy", {
+                                                {format(slotWallClock(booking.bookingDate), "d 'de' MMMM, yyyy", {
                                                     locale: es,
                                                 })}
                                             </span>

@@ -31,6 +31,7 @@ export default async function InstructorProfilePage() {
         experienceYears: instructor.instructorProfile.experienceYears || 0,
         hourlyRate: instructor.instructorProfile.hourlyRate ? Number(instructor.instructorProfile.hourlyRate) : 0,
         specialties: Array.isArray(instructor.instructorProfile.specialties) ? (instructor.instructorProfile.specialties as string[]) : [],
+        levels: instructor.instructorProfile.levels,
         locations: [], // Locations are managed through availability, not profile
     };
 

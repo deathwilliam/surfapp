@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
-import { Waves, Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { Waves, Facebook, Instagram, Mail, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 export function Footer() {
     const currentYear = new Date().getFullYear();
+    const { t } = useLanguage();
 
     return (
         <footer className="relative overflow-hidden border-t bg-gradient-to-br from-[#00D4D4]/5 via-background to-[#FF6B35]/5">
@@ -21,8 +25,7 @@ export function Footer() {
                             </span>
                         </Link>
                         <p className="text-sm text-muted-foreground max-w-sm">
-                            Conectando surfistas con los mejores instructores de El Salvador.
-                            Desde El Tunco hasta Punta Roca, tu próxima ola te espera. 🏄‍♂️🇸🇻
+                            {t('footerTagline')}
                         </p>
 
                         {/* Social Links */}
@@ -57,7 +60,7 @@ export function Footer() {
 
                     {/* Surf Spots */}
                     <div>
-                        <h4 className="font-heading font-semibold mb-4 text-foreground">Surf Spots</h4>
+                        <h4 className="font-heading font-semibold mb-4 text-foreground">{t('footerSurfSpots')}</h4>
                         <ul className="space-y-2.5 text-sm text-muted-foreground">
                             <li>
                                 <Link href="/search?location=el-tunco" className="hover:text-primary transition-colors inline-flex items-center gap-1">
@@ -89,15 +92,15 @@ export function Footer() {
 
                     {/* Platform */}
                     <div>
-                        <h4 className="font-heading font-semibold mb-4 text-foreground">Plataforma</h4>
+                        <h4 className="font-heading font-semibold mb-4 text-foreground">{t('footerPlatform')}</h4>
                         <ul className="space-y-2.5 text-sm text-muted-foreground">
-                            <li><Link href="/search" className="hover:text-primary transition-colors">Buscar Instructores</Link></li>
-                            <li><Link href="/how-it-works" className="hover:text-primary transition-colors">Cómo funciona</Link></li>
-                            <li><Link href="/register?type=instructor" className="hover:text-primary transition-colors">Ser Instructor</Link></li>
+                            <li><Link href="/search" className="hover:text-primary transition-colors">{t('search')}</Link></li>
+                            <li><Link href="/how-it-works" className="hover:text-primary transition-colors">{t('howItWorks')}</Link></li>
+                            <li><Link href="/register?type=instructor" className="hover:text-primary transition-colors">{t('becomeInstructor')}</Link></li>
                             <li className="pt-2">
                                 <Link href="/register" className="inline-block">
                                     <Button size="sm" className="bg-gradient-to-r from-[#00D4D4] to-[#00B8B8] hover:from-[#00B8B8] hover:to-[#008B8B] text-white transition-all">
-                                        Registrarse
+                                        {t('register')}
                                     </Button>
                                 </Link>
                             </li>
@@ -106,12 +109,12 @@ export function Footer() {
 
                     {/* Legal & Support */}
                     <div>
-                        <h4 className="font-heading font-semibold mb-4 text-foreground">Soporte</h4>
+                        <h4 className="font-heading font-semibold mb-4 text-foreground">{t('footerSupport')}</h4>
                         <ul className="space-y-2.5 text-sm text-muted-foreground">
-                            <li><Link href="/about" className="hover:text-primary transition-colors">Sobre Nosotros</Link></li>
-                            <li><Link href="/contact" className="hover:text-primary transition-colors">Contacto</Link></li>
-                            <li><Link href="/terms" className="hover:text-primary transition-colors">Términos</Link></li>
-                            <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacidad</Link></li>
+                            <li><Link href="/about" className="hover:text-primary transition-colors">{t('aboutUs')}</Link></li>
+                            <li><Link href="/contact" className="hover:text-primary transition-colors">{t('contact')}</Link></li>
+                            <li><Link href="/terms" className="hover:text-primary transition-colors">{t('terms')}</Link></li>
+                            <li><Link href="/privacy" className="hover:text-primary transition-colors">{t('privacy')}</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -132,14 +135,14 @@ export function Footer() {
                             </div>
                         </div>
                         <div className="text-center md:text-right">
-                            © {currentYear} Surf City El Salvador. Todos los derechos reservados.
+                            © {currentYear} Surf City El Salvador. {t('allRightsReserved')}
                         </div>
                     </div>
                 </div>
 
                 {/* Made with love */}
                 <div className="mt-6 text-center text-xs text-muted-foreground/70">
-                    Hecho con ❤️ para la comunidad de surf salvadoreña
+                    {t('madeWithLove')}
                 </div>
             </div>
         </footer>

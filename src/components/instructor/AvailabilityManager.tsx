@@ -5,7 +5,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { format, startOfDay, addDays } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
+import { formatSlotTime } from '@/lib/dates';
 import { es } from 'date-fns/locale';
 import { Loader2, Trash2, Plus } from 'lucide-react';
 import {
@@ -56,8 +57,12 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
     async function fetchSlots(selectedDate: Date) {
         setIsLoading(true);
         try {
-            const start = startOfDay(selectedDate).toISOString();
-            const end = startOfDay(addDays(selectedDate, 1)).toISOString();
+            // Slot dates are calendar days (DATE column): ask for that exact
+            // day. Local-midnight ISO strings shifted the range by the UTC
+            // offset and returned the next day's slots.
+            const day = format(selectedDate, 'yyyy-MM-dd');
+            const start = day;
+            const end = day;
 
             const response = await fetch(
                 `/api/instructor/availability?start=${start}&end=${end}`
@@ -100,13 +105,15 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                 }),
             });
 
-            if (!response.ok) throw new Error('Error al crear horario');
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error || 'Error al guardar horario');
+            }
 
             toast.success('Horario agregado');
             fetchSlots(date);
         } catch (error) {
-            toast.error('Error al guardar horario');
-            console.error(error);
+            toast.error(error instanceof Error ? error.message : 'Error al guardar horario');
         } finally {
             setIsSaving(false);
         }
@@ -237,8 +244,8 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                         >
                                             <div className="flex flex-col">
                                                 <span className="font-medium">
-                                                    {format(new Date(slot.startTime), 'HH:mm')} -{' '}
-                                                    {format(new Date(slot.endTime), 'HH:mm')}
+                                                    {formatSlotTime(new Date(slot.startTime))} -{' '}
+                                                    {formatSlotTime(new Date(slot.endTime))}
                                                 </span>
                                                 <span className="text-xs text-muted-foreground">
                                                     {slot.location.name}
@@ -253,6 +260,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    aria-label="Eliminar horario"
                                                     className="h-8 w-8 text-destructive hover:text-destructive/90"
                                                     onClick={() => handleDeleteSlot(slot.id)}
                                                 >

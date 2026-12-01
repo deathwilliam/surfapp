@@ -10,6 +10,7 @@ import {
     Section,
 } from '@react-email/components';
 import * as React from 'react';
+import { buildAppUrl } from '@/lib/resend';
 
 interface BookingStatusEmailProps {
     userName: string;
@@ -26,7 +27,7 @@ export const BookingStatusEmail = ({
     instructorName,
     date,
     time,
-    dashboardUrl = 'https://surfapp-two.vercel.app/bookings',
+    dashboardUrl = buildAppUrl('/bookings'),
 }: BookingStatusEmailProps) => {
     const statusText = {
         confirmed: 'Confirmada',

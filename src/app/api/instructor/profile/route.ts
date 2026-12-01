@@ -2,12 +2,14 @@ import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { StudentLevel } from '@prisma/client';
 
 const profileSchema = z.object({
     bio: z.string().min(10, 'La biografía debe tener al menos 10 caracteres'),
     experienceYears: z.coerce.number().min(0, 'Los años de experiencia no pueden ser negativos'),
     hourlyRate: z.coerce.number().min(1, 'El precio por hora debe ser mayor a 0'),
     specialties: z.array(z.string()).min(1, 'Debes seleccionar al menos una especialidad'),
+    levels: z.array(z.nativeEnum(StudentLevel)).min(1, 'Selecciona al menos un nivel'),
 });
 
 export async function PUT(req: Request) {
@@ -31,7 +33,7 @@ export async function PUT(req: Request) {
             );
         }
 
-        const { bio, experienceYears, hourlyRate, specialties } = result.data;
+        const { bio, experienceYears, hourlyRate, specialties, levels } = result.data;
 
         // Update instructor profile
         // Note: Locations are handled as a relation, so we need to connect them
@@ -45,6 +47,7 @@ export async function PUT(req: Request) {
                 experienceYears,
                 hourlyRate,
                 specialties,
+                levels: Array.from(new Set(levels)),
             },
         });
 

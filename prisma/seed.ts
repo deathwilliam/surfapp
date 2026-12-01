@@ -1,3 +1,5 @@
+// Refuses to run against a non-local database (see scripts/guard-db.mjs).
+import '../scripts/guard-db.mjs';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
@@ -237,6 +239,7 @@ async function main() {
                         'First Aid & CPR',
                     ],
                     specialties: ['Principiantes', 'Surf de olas grandes', 'Técnica avanzada'],
+                    levels: ['beginner', 'advanced'],
                     hourlyRate: 25.0,
                     isVerified: true,
                     averageRating: 4.8,
@@ -262,6 +265,7 @@ async function main() {
                     experienceYears: 7,
                     certifications: ['ISA Level 1 Surf Instructor', 'Yoga Instructor', 'First Aid'],
                     specialties: ['Principiantes', 'Mujeres surfistas', 'Surf fitness'],
+                    levels: ['beginner', 'intermediate'],
                     hourlyRate: 20.0,
                     isVerified: true,
                     averageRating: 4.9,
@@ -291,6 +295,7 @@ async function main() {
                         'Ocean Safety',
                     ],
                     specialties: ['Competición', 'Surf avanzado', 'Análisis de video'],
+                    levels: ['advanced'],
                     hourlyRate: 35.0,
                     isVerified: true,
                     averageRating: 4.7,
@@ -316,6 +321,7 @@ async function main() {
                     experienceYears: 5,
                     certifications: ['ISA Level 1 Surf Instructor', 'Child Safety', 'First Aid'],
                     specialties: ['Niños', 'Familias', 'Principiantes'],
+                    levels: ['beginner'],
                     hourlyRate: 18.0,
                     isVerified: true,
                     averageRating: 5.0,
@@ -341,6 +347,7 @@ async function main() {
                     experienceYears: 8,
                     certifications: ['ISA Level 2 Surf Instructor', 'Certified Yoga Alliance Teacher', 'CPR'],
                     specialties: ['Yoga Surf', 'Mindfulness', 'Flexibilidad'],
+                    levels: ['beginner', 'intermediate'],
                     hourlyRate: 30.0,
                     isVerified: true,
                     averageRating: 4.9,
@@ -366,6 +373,7 @@ async function main() {
                     experienceYears: 6,
                     certifications: ['ISA Level 1 Surf Instructor', 'Longboard Specialty', 'First Aid'],
                     specialties: ['Longboard', 'Estilo Clásico', 'Bailar sobre la tabla'],
+                    levels: ['intermediate', 'advanced'],
                     hourlyRate: 22.0,
                     isVerified: true,
                     averageRating: 4.8,

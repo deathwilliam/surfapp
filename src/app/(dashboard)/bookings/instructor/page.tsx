@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, Clock, MapPin, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { slotWallClock, todayInSV } from '@/lib/dates';
 import { es } from 'date-fns/locale';
 import { BookingStatus, UserType } from '@prisma/client';
 
@@ -71,7 +72,7 @@ export default async function InstructorBookingsPage() {
 
     const todayBookings = upcomingBookings.filter(
         (b) =>
-            format(new Date(b.bookingDate), 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
+            new Date(b.bookingDate).toISOString().slice(0, 10) === todayInSV().toISOString().slice(0, 10)
     );
 
     const pendingBookings = bookings.filter((b) => b.status === BookingStatus.pending);
@@ -151,9 +152,9 @@ export default async function InstructorBookingsPage() {
                                                     <div className="flex items-center gap-1">
                                                         <Clock className="h-4 w-4 text-muted-foreground" />
                                                         <span>
-                                                            {format(new Date(booking.startTime), 'HH:mm')}
+                                                            {format(slotWallClock(booking.startTime), 'HH:mm')}
                                                             {' '}-{' '}
-                                                            {format(new Date(booking.endTime), 'HH:mm')}
+                                                            {format(slotWallClock(booking.endTime), 'HH:mm')}
                                                         </span>
                                                     </div>
                                                     <div className="flex items-center gap-1">
@@ -208,7 +209,7 @@ export default async function InstructorBookingsPage() {
                                                         <Calendar className="h-4 w-4" />
                                                         <span>
                                                             {format(
-                                                                new Date(booking.bookingDate),
+                                                                slotWallClock(booking.bookingDate),
                                                                 "d 'de' MMMM",
                                                                 { locale: es }
                                                             )}
@@ -217,7 +218,7 @@ export default async function InstructorBookingsPage() {
                                                     <div className="flex items-center gap-1">
                                                         <Clock className="h-4 w-4" />
                                                         <span>
-                                                            {format(new Date(booking.startTime), 'HH:mm')}
+                                                            {format(slotWallClock(booking.startTime), 'HH:mm')}
                                                         </span>
                                                     </div>
                                                     <div className="flex items-center gap-1">

@@ -8,14 +8,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { BookingStatus } from '@prisma/client';
+import { formatSlotDate, formatSlotTime } from '@/lib/dates';
+import { BookingStatus } from '@/lib/enums';
 import { BookingActions } from '@/components/booking/BookingActions';
 import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 
 interface Booking {
     id: string;
+    bookingDate: Date;
     startTime: Date;
     endTime: Date;
     status: BookingStatus;
@@ -71,13 +71,16 @@ export function BookingList({ bookings }: BookingListProps) {
                             <TableCell>
                                 <div className="flex flex-col">
                                     <span className="font-medium">
-                                        {format(new Date(booking.startTime), "d 'de' MMMM", {
-                                            locale: es,
+                                        {/* bookingDate is the class day; startTime is a TIME
+                                            column (1970-01-01), so it cannot give the date. */}
+                                        {formatSlotDate(new Date(booking.bookingDate), {
+                                            day: 'numeric',
+                                            month: 'long',
                                         })}
                                     </span>
                                     <span className="text-xs text-muted-foreground">
-                                        {format(new Date(booking.startTime), 'HH:mm')} -{' '}
-                                        {format(new Date(booking.endTime), 'HH:mm')}
+                                        {formatSlotTime(new Date(booking.startTime))} -{' '}
+                                        {formatSlotTime(new Date(booking.endTime))}
                                     </span>
                                 </div>
                             </TableCell>

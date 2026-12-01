@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import prisma from '@/lib/prisma';
+import { isStudentLevel } from '@/lib/student-levels';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { InstructorCard } from '@/components/search/InstructorCard';
-import { UserType } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 // Fetch locations for filters
 async function getLocations() {
@@ -22,7 +23,7 @@ async function getInstructors(searchParams: {
 
     // Build where clause for InstructorProfile.
     // Only admin-verified instructors are listed (and bookable).
-    const where: any = { isVerified: true, user: { deletedAt: null } };
+    const where: Prisma.InstructorProfileWhereInput = { isVerified: true, user: { deletedAt: null } };
 
     if (locationId && locationId !== 'all') {
         where.availability = {
@@ -33,14 +34,15 @@ async function getInstructors(searchParams: {
     }
 
     if (minPrice || maxPrice) {
-        where.hourlyRate = {};
-        if (minPrice) where.hourlyRate.gte = parseFloat(minPrice);
-        if (maxPrice) where.hourlyRate.lte = parseFloat(maxPrice);
+        where.hourlyRate = {
+            ...(minPrice && { gte: parseFloat(minPrice) }),
+            ...(maxPrice && { lte: parseFloat(maxPrice) }),
+        };
     }
 
-    if (level && level !== 'all') {
-        where.specialties = {
-            array_contains: [level],
+    if (level && level !== 'all' && isStudentLevel(level)) {
+        where.levels = {
+            has: level,
         };
     }
 

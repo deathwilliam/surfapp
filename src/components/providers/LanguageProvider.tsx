@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, { createContext, useContext, useSyncExternalStore } from "react"
 
 type Language = "es" | "en"
 
@@ -10,14 +10,58 @@ interface LanguageContextType {
     t: (key: string) => string
 }
 
-const translations = {
+const translations: Record<Language, Record<string, string>> = {
     es: {
-        // Navbar
+        // Navbar & User Menu
         search: "Buscar Instructores",
         howItWorks: "Cómo funciona",
         advisor: "AI Advisor",
         login: "Iniciar Sesión",
         register: "Registrarse",
+        toggleMenu: "Abrir menú",
+        userMenu: "Menú de usuario",
+        logout: "Cerrar Sesión",
+        // Footer
+        footerTagline: "Conectando surfistas con los mejores instructores de El Salvador. Desde El Tunco hasta Punta Roca, tu próxima ola te espera. 🏄‍♂️🇸🇻",
+        footerSurfSpots: "Playas de Surf",
+        footerPlatform: "Plataforma",
+        becomeInstructor: "Ser Instructor",
+        footerSupport: "Soporte",
+        aboutUs: "Sobre Nosotros",
+        contact: "Contacto",
+        terms: "Términos",
+        privacy: "Privacidad",
+        allRightsReserved: "Todos los derechos reservados.",
+        madeWithLove: "Hecho con ❤️ para la comunidad de surf salvadoreña",
+        // Auth (Login & Register)
+        welcomeBack: "Bienvenido de vuelta",
+        accountCreatedSuccess: "¡Cuenta creada exitosamente! Por favor inicia sesión.",
+        invalidCredentials: "Credenciales inválidas",
+        tooManyAttempts: "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+        loginError: "Error al iniciar sesión",
+        emailLabel: "Correo electrónico",
+        emailPlaceholder: "tu@email.com",
+        passwordLabel: "Contraseña",
+        forgotPassword: "¿Olvidaste tu contraseña?",
+        loggingIn: "Iniciando sesión...",
+        noAccount: "¿No tienes cuenta?",
+        signUpLink: "Regístrate",
+        createAccount: "Crear Cuenta",
+        joinSurfCommunity: "Únete a la comunidad de surf",
+        registerError: "Error al registrar usuario",
+        accountTypeLabel: "Tipo de cuenta",
+        studentRole: "Estudiante",
+        instructorRole: "Instructor",
+        firstNameLabel: "Nombre",
+        firstNamePlaceholder: "Juan",
+        lastNameLabel: "Apellido",
+        lastNamePlaceholder: "Pérez",
+        phoneLabel: "Teléfono",
+        optionalLabel: "(opcional)",
+        confirmPasswordLabel: "Confirmar Contraseña",
+        registering: "Registrando...",
+        alreadyHaveAccount: "¿Ya tienes cuenta?",
+        signInLink: "Inicia sesión",
         // Sidebar
         dashboard: "Panel Principal",
         myBookings: "Mis Reservas",
@@ -91,12 +135,56 @@ const translations = {
         bookAt: "Reservar",
     },
     en: {
-        // Navbar
+        // Navbar & User Menu
         search: "Search Instructors",
         howItWorks: "How it works",
         advisor: "AI Advisor",
         login: "Login",
         register: "Register",
+        toggleMenu: "Toggle menu",
+        userMenu: "User menu",
+        logout: "Sign Out",
+        // Footer
+        footerTagline: "Connecting surfers with the best instructors in El Salvador. From El Tunco to Punta Roca, your next wave awaits. 🏄‍♂️🇸🇻",
+        footerSurfSpots: "Surf Spots",
+        footerPlatform: "Platform",
+        becomeInstructor: "Become an Instructor",
+        footerSupport: "Support",
+        aboutUs: "About Us",
+        contact: "Contact",
+        terms: "Terms",
+        privacy: "Privacy",
+        allRightsReserved: "All rights reserved.",
+        madeWithLove: "Made with ❤️ for the Salvadoran surf community",
+        // Auth (Login & Register)
+        welcomeBack: "Welcome back",
+        accountCreatedSuccess: "Account created successfully! Please sign in.",
+        invalidCredentials: "Invalid credentials",
+        tooManyAttempts: "Too many attempts. Wait a few minutes and try again.",
+        loginError: "Failed to sign in",
+        emailLabel: "Email",
+        emailPlaceholder: "you@email.com",
+        passwordLabel: "Password",
+        forgotPassword: "Forgot your password?",
+        loggingIn: "Signing in...",
+        noAccount: "Don't have an account?",
+        signUpLink: "Sign up",
+        createAccount: "Create Account",
+        joinSurfCommunity: "Join the surf community",
+        registerError: "Failed to create account",
+        accountTypeLabel: "Account type",
+        studentRole: "Student",
+        instructorRole: "Instructor",
+        firstNameLabel: "First Name",
+        firstNamePlaceholder: "John",
+        lastNameLabel: "Last Name",
+        lastNamePlaceholder: "Doe",
+        phoneLabel: "Phone",
+        optionalLabel: "(optional)",
+        confirmPasswordLabel: "Confirm Password",
+        registering: "Creating account...",
+        alreadyHaveAccount: "Already have an account?",
+        signInLink: "Sign in",
         // Sidebar
         dashboard: "Dashboard",
         myBookings: "My Bookings",
@@ -173,22 +261,28 @@ const translations = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-    const [language, setLanguage] = useState<Language>("en")
+function subscribeLanguage(onChange: () => void) {
+    window.addEventListener("storage", onChange)
+    window.addEventListener("surf-language-change", onChange)
+    return () => {
+        window.removeEventListener("storage", onChange)
+        window.removeEventListener("surf-language-change", onChange)
+    }
+}
 
-    // Load from local storage
-    useEffect(() => {
-        const saved = localStorage.getItem("surf-app-lang") as Language
-        if (saved) setLanguage(saved)
-    }, [])
+function readLanguage(): Language {
+    return localStorage.getItem("surf-app-lang") === "es" ? "es" : "en"
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    const language = useSyncExternalStore(subscribeLanguage, readLanguage, () => "en" as Language)
 
     const handleSetLanguage = (lang: Language) => {
-        setLanguage(lang)
         localStorage.setItem("surf-app-lang", lang)
+        window.dispatchEvent(new Event("surf-language-change"))
     }
 
     const t = (key: string) => {
-        // @ts-ignore
         return translations[language][key] || key
     }
 

@@ -2,13 +2,7 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Calendar, DollarSign, Shield } from 'lucide-react';
-import { fetchInternalApi } from '@/lib/internal-api';
-
-async function getAdminStats() {
-    const response = await fetchInternalApi('/api/admin/stats');
-    if (!response.ok) return null;
-    return response.json();
-}
+import { getAdminStats } from '@/lib/admin/stats';
 
 export default async function AdminDashboardPage() {
     const session = await auth();

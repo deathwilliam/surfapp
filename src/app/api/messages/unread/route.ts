@@ -13,6 +13,7 @@ export async function GET() {
             where: {
                 receiverId: session.user.id,
                 isRead: false,
+                hiddenByReceiverAt: null,
             },
         });
 

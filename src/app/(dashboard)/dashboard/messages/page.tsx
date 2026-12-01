@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { visibleMessagesFor } from '@/lib/messages';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { ConversationList } from '@/components/messages/ConversationList';
@@ -41,6 +42,7 @@ export default async function MessagesPage() {
                 },
             },
             messages: {
+                where: visibleMessagesFor(session.user.id),
                 orderBy: {
                     createdAt: 'desc',
                 },

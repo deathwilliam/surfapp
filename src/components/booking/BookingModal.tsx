@@ -61,14 +61,14 @@ export function BookingModal({
             const response = await fetch('/api/bookings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    instructorId: instructor.id,
-                    availabilityId: slot.id,
-                }),
+                // The server derives instructor and price from the slot.
+                body: JSON.stringify({ availabilityId: slot.id }),
             });
 
             if (!response.ok) {
-                throw new Error('Error al crear la reserva');
+                // Show the business reason (slot full, own slot, past slot...).
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error || t('bookingError'));
             }
 
             toast.success(t('bookingSuccess'));
@@ -76,8 +76,7 @@ export function BookingModal({
             router.push('/dashboard/student?booking=success');
             router.refresh();
         } catch (error) {
-            console.error('Booking error:', error);
-            toast.error(t('bookingError'));
+            toast.error(error instanceof Error ? error.message : t('bookingError'));
         } finally {
             setIsLoading(false);
         }

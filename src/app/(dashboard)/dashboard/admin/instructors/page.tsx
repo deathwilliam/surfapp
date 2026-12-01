@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { AdminUser } from '@/lib/admin/users';
 import {
     Table,
     TableBody,
@@ -41,23 +42,17 @@ export default function AdminInstructorsPage() {
 
     const fetchInstructors = async () => {
         try {
-            const response = await fetch('/api/admin/users?type=instructor');
+            const response = await fetch('/api/admin/users?userType=instructor');
             if (response.ok) {
-                const data = await response.json();
-                // Filter for instructors who have a profile but might need verification
-                // Note: The API returns users, we need to map to instructor profiles if possible
-                // For this MVP, we'll assume the API returns users with instructor profiles included
-                // But wait, the current /api/admin/users returns User objects.
-                // We might need to enhance that API or fetch differently.
-                // Let's assume for now we filter client side or the API was updated.
-                // Actually, let's use the data we have.
-                setInstructors(data.filter((u: any) => u.instructorProfile).map((u: any) => ({
+                const data: AdminUser[] = await response.json();
+                setInstructors(data.flatMap((u) => u.instructorProfile ? [{
                     id: u.instructorProfile.id,
                     user: u,
-                    experience: u.instructorProfile.experience,
-                    certifications: u.instructorProfile.certifications,
+                    experience: u.instructorProfile.experienceYears || 0,
+                    certifications: Array.isArray(u.instructorProfile.certifications)
+                        ? u.instructorProfile.certifications.filter((item): item is string => typeof item === 'string') : [],
                     isVerified: u.instructorProfile.isVerified
-                })));
+                }] : []));
             }
         } catch (error) {
             console.error('Error fetching instructors:', error);
@@ -75,13 +70,16 @@ export default function AdminInstructorsPage() {
                 body: JSON.stringify({ verified }),
             });
 
-            if (!response.ok) throw new Error('Error al actualizar estado');
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error || 'Error al actualizar estado');
+            }
 
             toast.success(verified ? 'Instructor verificado' : 'Verificación rechazada');
             fetchInstructors();
             router.refresh();
         } catch (error) {
-            toast.error('Error al procesar la solicitud');
+            toast.error(error instanceof Error ? error.message : 'Error al procesar la solicitud');
         } finally {
             setProcessingId(null);
         }

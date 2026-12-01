@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { z } from 'zod';
 
 export async function POST(request: Request) {
     const session = await auth();
@@ -9,11 +10,13 @@ export async function POST(request: Request) {
     }
 
     try {
-        const { bookingId } = await request.json();
+        const body = await request.json().catch(() => null);
+        const parsed = z.string().uuid().safeParse(body?.bookingId);
 
-        if (!bookingId) {
-            return NextResponse.json({ error: 'Missing bookingId' }, { status: 400 });
+        if (!parsed.success) {
+            return NextResponse.json({ error: 'Booking ID inválido' }, { status: 400 });
         }
+        const bookingId = parsed.data;
 
         // Update all unread messages in this booking sent to the current user
         const result = await prisma.message.updateMany({
