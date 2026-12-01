@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Trash2, MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 
 interface Conversation {
     id: string; // Booking ID
@@ -40,65 +41,69 @@ export function ConversationList({ conversations: initialConversations }: Conver
         setConversations(initialConversations);
     }, [initialConversations]);
 
-    const handleDelete = async (e: React.MouseEvent, bookingId: string) => {
+    // Which hide action is waiting for confirmation: one booking id, or 'all'.
+    const [pendingHide, setPendingHide] = useState<string | null>(null);
+
+    const askToHide = (e: React.MouseEvent, bookingId: string) => {
         e.preventDefault();
         e.stopPropagation();
+        setPendingHide(bookingId);
+    };
 
-        if (!confirm('¿Ocultar esta conversación? Dejarás de verla tú; la otra persona la conserva.')) {
-            return;
-        }
+    // Hides optimistically; on failure restores the list, reports it and
+    // throws so ConfirmDialog stays open for a retry.
+    const hide = async (target: string) => {
+        const hideAll = target === 'all';
+        setConversations(prev => (hideAll ? [] : prev.filter(c => c.id !== target)));
 
+        let res: Response;
         try {
-            // Optimistic update
-            setConversations(prev => prev.filter(c => c.id !== bookingId));
-
-            const res = await fetch(`/api/messages/clear?bookingId=${bookingId}`, {
-                method: 'DELETE',
-            });
-
-            if (res.ok) {
-                router.refresh();
-            } else {
-                // Revert if failed
-                setConversations(initialConversations); // or granular revert
-                toast.error('No se pudo ocultar la conversación');
-            }
+            res = await fetch(
+                hideAll
+                    ? '/api/messages/clear-all'
+                    : `/api/messages/clear?bookingId=${encodeURIComponent(target)}`,
+                { method: 'DELETE' }
+            );
         } catch (error) {
             console.error(error);
             setConversations(initialConversations);
-            toast.error('Error al procesar la solicitud');
-        }
-    };
-
-    const handleDeleteAll = async () => {
-        if (!confirm('¿Ocultar TODAS tus conversaciones? Dejarás de verlas tú; las otras personas las conservan.')) {
-            return;
+            toast.error('No se pudo conectar. Revisa tu conexión e intenta de nuevo.');
+            throw error;
         }
 
-        try {
-            // Optimistic
-            setConversations([]);
-
-            const res = await fetch('/api/messages/clear-all', {
-                method: 'DELETE',
-            });
-
-            if (res.ok) {
-                router.refresh();
-            } else {
-                setConversations(initialConversations);
-                toast.error('No se pudo ocultar la conversación');
-            }
-        } catch (error) {
-            console.error(error);
+        if (!res.ok) {
             setConversations(initialConversations);
-            toast.error('Error al procesar la solicitud');
+            toast.error(hideAll ? 'No se pudieron ocultar las conversaciones' : 'No se pudo ocultar la conversación');
+            throw new Error(`hide failed: ${res.status}`);
         }
+
+        router.refresh();
     };
 
+    const confirmDialog = (
+        <ConfirmDialog
+            open={pendingHide !== null}
+            onOpenChange={(open) => {
+                if (!open) setPendingHide(null);
+            }}
+            title={pendingHide === 'all' ? '¿Ocultar todas tus conversaciones?' : '¿Ocultar esta conversación?'}
+            description={
+                pendingHide === 'all'
+                    ? 'Dejarás de verlas tú; las otras personas las conservan.'
+                    : 'Dejarás de verla tú; la otra persona la conserva.'
+            }
+            confirmLabel="Ocultar"
+            pendingLabel="Ocultando..."
+            destructive
+            onConfirm={() => (pendingHide ? hide(pendingHide) : undefined)}
+        />
+    );
+
+    // Both branches return <>{content}{confirmDialog}</> so the dialog keeps its
+    // position (and its pending state) when hiding empties the list.
     if (conversations.length === 0) {
-        // ... empty state logic
         return (
+            <>
             <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="rounded-full bg-muted p-4">
                     <MessageSquare className="h-8 w-8 text-muted-foreground" />
@@ -108,16 +113,19 @@ export function ConversationList({ conversations: initialConversations }: Conver
                     Tus conversaciones con instructores o estudiantes aparecerán aquí.
                 </p>
             </div>
+            {confirmDialog}
+            </>
         );
     }
 
     return (
+        <>
         <div className="space-y-4">
             <div className="flex justify-end">
                 <Button
                     variant="destructive"
                     size="sm"
-                    onClick={handleDeleteAll}
+                    onClick={() => setPendingHide('all')}
                     className="gap-2"
                 >
                     <Trash2 className="h-4 w-4" />
@@ -169,8 +177,8 @@ export function ConversationList({ conversations: initialConversations }: Conver
                             size="icon"
                             aria-label="Ocultar conversación"
                             className="absolute right-2 top-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                            onClick={(e) => handleDelete(e, conversation.id)}
-                            title="Eliminar historial"
+                            onClick={(e) => askToHide(e, conversation.id)}
+                            title="Ocultar conversación"
                         >
                             <Trash2 className="h-5 w-5" />
                         </Button>
@@ -178,5 +186,7 @@ export function ConversationList({ conversations: initialConversations }: Conver
                 ))}
             </div>
         </div>
+        {confirmDialog}
+        </>
     );
 }

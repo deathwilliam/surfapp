@@ -12,14 +12,15 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useRouter } from 'next/navigation';
-import { Check, X, CheckCircle, XCircle, MessageSquare } from 'lucide-react';
+import { toast } from 'sonner';
+import { Check, X, CheckCircle, XCircle } from 'lucide-react';
+import { BookingStatus } from '@/lib/enums';
 
-// Define status locally to avoid import issues in client component
-const STATUS_PENDING = 'pending';
-const STATUS_CONFIRMED = 'confirmed';
-const STATUS_COMPLETED = 'completed';
-const STATUS_NO_SHOW = 'no_show';
-const STATUS_CANCELLED = 'cancelled';
+const STATUS_PENDING = BookingStatus.pending;
+const STATUS_CONFIRMED = BookingStatus.confirmed;
+const STATUS_COMPLETED = BookingStatus.completed;
+const STATUS_NO_SHOW = BookingStatus.no_show;
+const STATUS_CANCELLED = BookingStatus.cancelled;
 
 interface BookingActionsProps {
     bookingId: string;
@@ -35,7 +36,9 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
     const [showReasonDialog, setShowReasonDialog] = useState(false);
     const [cancellationReason, setCancellationReason] = useState('');
 
-    const updateStatus = async (newStatus: string, reason?: string) => {
+    // Returns true on success. On failure it shows the API's message in a
+    // toast and leaves the cancel dialog (and the typed reason) as they were.
+    const updateStatus = async (newStatus: BookingStatus, reason?: string): Promise<boolean> => {
         setIsLoading(true);
         try {
             const response = await fetch(`/api/bookings/${bookingId}/status`, {
@@ -48,30 +51,33 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
             });
 
             if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.error || 'Error al actualizar');
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.error || 'No se pudo actualizar la reserva');
             }
 
             router.refresh();
+            return true;
         } catch (error) {
-            alert(error instanceof Error ? error.message : 'Error al actualizar la reserva');
+            toast.error(
+                error instanceof TypeError
+                    ? 'No se pudo conectar. Revisa tu conexión e intenta de nuevo.'
+                    : error instanceof Error ? error.message : 'No se pudo actualizar la reserva'
+            );
+            return false;
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const reasonIsEmpty = !cancellationReason.trim();
+
+    const handleCancel = async () => {
+        if (reasonIsEmpty) return;
+        if (await updateStatus(STATUS_CANCELLED, cancellationReason.trim())) {
             setShowCancelDialog(false);
             setCancellationReason('');
+            toast.success('Reserva cancelada');
         }
-    };
-
-    const handleCancel = () => {
-        if (!cancellationReason.trim()) {
-            alert('Por favor ingresa una razón de cancelación');
-            return;
-        }
-        updateStatus(STATUS_CANCELLED, cancellationReason);
-    };
-
-    const handleChat = () => {
-        router.push(`/dashboard/messages`);
     };
 
     return (
@@ -137,8 +143,13 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
                 )}
             </div>
 
-            <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-                <DialogContent>
+            <Dialog
+                open={showCancelDialog}
+                onOpenChange={(open) => {
+                    if (!isLoading) setShowCancelDialog(open);
+                }}
+            >
+                <DialogContent showCloseButton={!isLoading}>
                     <DialogHeader>
                         <DialogTitle>Cancelar Reserva</DialogTitle>
                         <DialogDescription>
@@ -147,8 +158,10 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
                     </DialogHeader>
                     <Textarea
                         placeholder="Razón de cancelación..."
+                        aria-label="Razón de cancelación"
                         value={cancellationReason}
                         onChange={(e) => setCancellationReason(e.target.value)}
+                        disabled={isLoading}
                         className="min-h-[100px]"
                     />
                     <DialogFooter>
@@ -162,7 +175,7 @@ export function BookingActions({ bookingId, currentStatus, isInstructor, cancell
                         <Button
                             variant="destructive"
                             onClick={handleCancel}
-                            disabled={isLoading}
+                            disabled={isLoading || reasonIsEmpty}
                         >
                             {isLoading ? 'Cancelando...' : 'Confirmar Cancelación'}
                         </Button>
