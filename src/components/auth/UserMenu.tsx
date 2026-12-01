@@ -12,9 +12,11 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 export function UserMenu() {
     const { data: session } = useSession();
+    const { t } = useLanguage();
 
     if (!session?.user) return null;
 
@@ -31,7 +33,7 @@ export function UserMenu() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full" aria-label={t('userMenu')}>
                     <div className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-primary font-medium">
                         {initials || 'U'}
                     </div>
@@ -50,20 +52,20 @@ export function UserMenu() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                    <Link href={dashboardLink}>Dashboard</Link>
+                    <Link href={dashboardLink}>{t('dashboard')}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="/profile">Mi Perfil</Link>
+                    <Link href="/profile">{t('profile')}</Link>
                 </DropdownMenuItem>
                 {user.userType === UserType.student && (
                     <>
                         <DropdownMenuItem asChild>
                             <Link href="/search" className="font-medium text-primary">
-                                Nueva Reserva 🏄‍♂️
+                                {t('newBooking')}
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
-                            <Link href="/bookings">Mis Reservas</Link>
+                            <Link href="/bookings">{t('myBookings')}</Link>
                         </DropdownMenuItem>
                     </>
                 )}
@@ -72,7 +74,7 @@ export function UserMenu() {
                     className="text-destructive focus:text-destructive"
                     onClick={() => signOut({ callbackUrl: '/' })}
                 >
-                    Cerrar Sesión
+                    {t('logout')}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

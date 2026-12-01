@@ -18,9 +18,11 @@ import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 export default function RegisterPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [error, setError] = useState<string>('');
     const [isLoading, setIsLoading] = useState(false);
 
@@ -37,8 +39,6 @@ export default function RegisterPage() {
         },
     });
 
-    const userType = form.watch('userType');
-
     const onSubmit = async (data: RegisterInput) => {
         try {
             setIsLoading(true);
@@ -53,7 +53,7 @@ export default function RegisterPage() {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.error || 'Error al registrar usuario');
+                throw new Error(result.error || t('registerError'));
             }
 
             const signInResult = await signIn('credentials', {
@@ -77,8 +77,8 @@ export default function RegisterPage() {
                         : '/dashboard/student'
                 );
             }
-        } catch (err: any) {
-            setError(err.message || 'Error al registrar usuario');
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : t('registerError'));
         } finally {
             setIsLoading(false);
         }
@@ -88,9 +88,9 @@ export default function RegisterPage() {
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#00D4D4] via-[#00B8B8] to-[#FF6B35] px-4 py-12">
             <div className="w-full max-w-md space-y-8 rounded-2xl border border-blue-200 bg-white p-8 shadow-2xl">
                 <div className="text-center">
-                    <h1 className="font-heading text-3xl font-bold text-primary">Crear Cuenta</h1>
+                    <h1 className="font-heading text-3xl font-bold text-primary">{t('createAccount')}</h1>
                     <p className="mt-2 text-muted-foreground">
-                        Únete a la comunidad de surf
+                        {t('joinSurfCommunity')}
                     </p>
                 </div>
 
@@ -107,7 +107,7 @@ export default function RegisterPage() {
                             name="userType"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Tipo de cuenta</FormLabel>
+                                    <FormLabel>{t('accountTypeLabel')}</FormLabel>
                                     <FormControl>
                                         <div className="grid grid-cols-2 gap-4">
                                             <label
@@ -125,7 +125,7 @@ export default function RegisterPage() {
                                                 />
                                                 <div className="text-center">
                                                     <div className="text-2xl">👨‍🎓</div>
-                                                    <div className="mt-2 font-medium">Estudiante</div>
+                                                    <div className="mt-2 font-medium">{t('studentRole')}</div>
                                                 </div>
                                             </label>
 
@@ -144,7 +144,7 @@ export default function RegisterPage() {
                                                 />
                                                 <div className="text-center">
                                                     <div className="text-2xl">🏄</div>
-                                                    <div className="mt-2 font-medium">Instructor</div>
+                                                    <div className="mt-2 font-medium">{t('instructorRole')}</div>
                                                 </div>
                                             </label>
                                         </div>
@@ -160,9 +160,9 @@ export default function RegisterPage() {
                                 name="firstName"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Nombre</FormLabel>
+                                        <FormLabel>{t('firstNameLabel')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Juan" {...field} disabled={isLoading} />
+                                            <Input placeholder={t('firstNamePlaceholder')} {...field} disabled={isLoading} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -174,9 +174,9 @@ export default function RegisterPage() {
                                 name="lastName"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Apellido</FormLabel>
+                                        <FormLabel>{t('lastNameLabel')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Pérez" {...field} disabled={isLoading} />
+                                            <Input placeholder={t('lastNamePlaceholder')} {...field} disabled={isLoading} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -189,10 +189,10 @@ export default function RegisterPage() {
                             name="email"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Email</FormLabel>
+                                    <FormLabel>{t('emailLabel')}</FormLabel>
                                     <FormControl>
                                         <Input
-                                            placeholder="tu@email.com"
+                                            placeholder={t('emailPlaceholder')}
                                             type="email"
                                             {...field}
                                             disabled={isLoading}
@@ -208,7 +208,7 @@ export default function RegisterPage() {
                             name="phone"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Teléfono <span className="text-muted-foreground">(opcional)</span></FormLabel>
+                                    <FormLabel>{t('phoneLabel')} <span className="text-muted-foreground">{t('optionalLabel')}</span></FormLabel>
                                     <FormControl>
                                         <Input
                                             placeholder="+503 7123-4567"
@@ -227,7 +227,7 @@ export default function RegisterPage() {
                             name="password"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Contraseña</FormLabel>
+                                    <FormLabel>{t('passwordLabel')}</FormLabel>
                                     <FormControl>
                                         <Input
                                             placeholder="••••••••"
@@ -246,7 +246,7 @@ export default function RegisterPage() {
                             name="confirmPassword"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Confirmar Contraseña</FormLabel>
+                                    <FormLabel>{t('confirmPasswordLabel')}</FormLabel>
                                     <FormControl>
                                         <Input
                                             placeholder="••••••••"
@@ -261,13 +261,13 @@ export default function RegisterPage() {
                         />
 
                         <Button type="submit" className="w-full" disabled={isLoading}>
-                            {isLoading ? 'Registrando...' : 'Crear Cuenta'}
+                            {isLoading ? t('registering') : t('createAccount')}
                         </Button>
 
                         <p className="text-center text-sm text-muted-foreground">
-                            ¿Ya tienes cuenta?{' '}
+                            {t('alreadyHaveAccount')}{' '}
                             <Link href="/login" className="font-medium text-primary hover:underline">
-                                Inicia sesión
+                                {t('signInLink')}
                             </Link>
                         </p>
                     </form>
