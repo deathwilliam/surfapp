@@ -17,10 +17,12 @@ import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, getSession } from 'next-auth/react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 function LoginForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { t } = useLanguage();
     const [error, setError] = useState<string>('');
     const [isLoading, setIsLoading] = useState(false);
     const registered = searchParams.get('registered');
@@ -45,11 +47,7 @@ function LoginForm() {
             });
 
             if (result?.error) {
-                setError(
-                    result.error === 'RateLimited'
-                        ? 'Demasiados intentos. Espera unos minutos e intenta de nuevo.'
-                        : 'Credenciales inválidas'
-                );
+                setError(t(result.error === 'RateLimited' ? 'tooManyAttempts' : 'invalidCredentials'));
                 return;
             }
 
@@ -69,7 +67,7 @@ function LoginForm() {
             }
             router.refresh();
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Error al iniciar sesión');
+            setError(err instanceof Error ? err.message : t('loginError'));
         } finally {
             setIsLoading(false);
         }
@@ -78,9 +76,9 @@ function LoginForm() {
     return (
         <div className="w-full max-w-md space-y-8 rounded-2xl border border-blue-200 bg-white p-8 shadow-2xl">
             <div className="text-center">
-                <h1 className="font-heading text-3xl font-bold text-primary">Iniciar Sesión</h1>
+                <h1 className="font-heading text-3xl font-bold text-primary">{t('login')}</h1>
                 <p className="mt-2 text-muted-foreground">
-                    Bienvenido de vuelta
+                    {t('welcomeBack')}
                 </p>
             </div>
 
@@ -88,7 +86,7 @@ function LoginForm() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-6">
                     {registered && (
                         <div className="rounded-md bg-green-500/10 p-3 text-sm text-green-600">
-                            ¡Cuenta creada exitosamente! Por favor inicia sesión.
+                            {t('accountCreatedSuccess')}
                         </div>
                     )}
 
@@ -103,10 +101,10 @@ function LoginForm() {
                         name="email"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Email</FormLabel>
+                                <FormLabel>{t('emailLabel')}</FormLabel>
                                 <FormControl>
                                     <Input
-                                        placeholder="tu@email.com"
+                                        placeholder={t('emailPlaceholder')}
                                         type="email"
                                         autoComplete="email"
                                         disabled={isLoading}
@@ -124,12 +122,12 @@ function LoginForm() {
                         render={({ field }) => (
                             <FormItem>
                                 <div className="flex items-center justify-between">
-                                    <FormLabel>Contraseña</FormLabel>
+                                    <FormLabel>{t('passwordLabel')}</FormLabel>
                                     <Link
                                         href="/forgot-password"
                                         className="text-sm text-primary hover:underline"
                                     >
-                                        ¿Olvidaste tu contraseña?
+                                        {t('forgotPassword')}
                                     </Link>
                                 </div>
                                 <FormControl>
@@ -147,13 +145,13 @@ function LoginForm() {
                     />
 
                     <Button type="submit" className="w-full" disabled={isLoading}>
-                        {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+                        {isLoading ? t('loggingIn') : t('login')}
                     </Button>
 
                     <p className="text-center text-sm text-muted-foreground">
-                        ¿No tienes cuenta?{' '}
+                        {t('noAccount')}{' '}
                         <Link href="/register" className="font-medium text-primary hover:underline">
-                            Regístrate
+                            {t('signUpLink')}
                         </Link>
                     </p>
                 </form>
@@ -162,10 +160,15 @@ function LoginForm() {
     );
 }
 
+function LoginLoadingFallback() {
+    const { t } = useLanguage();
+    return <div>{t('loading')}</div>;
+}
+
 export default function LoginPage() {
     return (
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#00D4D4] via-[#00B8B8] to-[#FF6B35] px-4 py-12">
-            <Suspense fallback={<div>Cargando...</div>}>
+            <Suspense fallback={<LoginLoadingFallback />}>
                 <LoginForm />
             </Suspense>
         </div>

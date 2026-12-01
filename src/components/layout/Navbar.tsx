@@ -119,7 +119,7 @@ export function Navbar() {
                 <button
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     className="md:hidden p-2 hover:bg-accent rounded-md transition-colors"
-                    aria-label="Toggle menu"
+                    aria-label={t('toggleMenu')}
                 >
                     {isMobileMenuOpen ? (
                         <X className="h-6 w-6" />

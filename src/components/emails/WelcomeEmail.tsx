@@ -9,6 +9,7 @@ import {
     Text,
 } from '@react-email/components';
 import * as React from 'react';
+import { buildAppUrl } from '@/lib/resend';
 
 interface WelcomeEmailProps {
     firstName: string;
@@ -26,7 +27,7 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
                     Gracias por unirte a la comunidad de surf más grande de El Salvador.
                     Estamos emocionados de ayudarte a encontrar tu próxima ola.
                 </Text>
-                <Link href="https://surfapp-two.vercel.app/search" style={button}>
+                <Link href={buildAppUrl('/search')} style={button}>
                     Buscar Instructores
                 </Link>
                 <Text style={footer}>

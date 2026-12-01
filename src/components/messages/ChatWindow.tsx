@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
+import { useVisibilityPolling } from '@/hooks/useVisibilityPolling';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,12 +35,13 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
     const [newMessage, setNewMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const lastMessageIdRef = useRef<string | null>(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    const fetchMessages = async () => {
+    const fetchMessages = useCallback(async () => {
         try {
             const res = await fetch(`/api/messages?bookingId=${bookingId}`);
             if (res.ok) {
@@ -49,9 +51,9 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
         } catch (error) {
             console.error('Error fetching messages:', error);
         }
-    };
+    }, [bookingId]);
 
-    const markAsRead = async () => {
+    const markAsRead = useCallback(async () => {
         try {
             await fetch('/api/messages/mark-read', {
                 method: 'POST',
@@ -61,20 +63,23 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
         } catch (error) {
             console.error('Error marking messages as read:', error);
         }
-    };
-
-    useEffect(() => {
-        fetchMessages();
-        const interval = setInterval(fetchMessages, 5000); // Poll every 5 seconds
-        return () => clearInterval(interval);
     }, [bookingId]);
 
     useEffect(() => {
-        scrollToBottom();
-        if (messages.length > 0) {
-            markAsRead();
+        lastMessageIdRef.current = null;
+    }, [bookingId]);
+
+    useVisibilityPolling(fetchMessages, 10_000, Boolean(session?.user), bookingId);
+
+    useEffect(() => {
+        if (messages.length === 0) return;
+        const latestId = messages[messages.length - 1]?.id ?? null;
+        if (latestId && latestId !== lastMessageIdRef.current) {
+            lastMessageIdRef.current = latestId;
+            scrollToBottom();
+            void markAsRead();
         }
-    }, [messages]);
+    }, [messages, markAsRead]);
 
     const handleSendMessage = async () => {
         if (!newMessage.trim()) return;
