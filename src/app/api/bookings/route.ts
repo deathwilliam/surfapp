@@ -54,9 +54,11 @@ export async function POST(req: Request) {
             );
         }
 
-        const today = new Date();
-        today.setUTCHours(0, 0, 0, 0);
-        if (availability.date < today) {
+        // `date` is a DATE column (UTC midnight). Compare calendar days in El
+        // Salvador's timezone: comparing in UTC would reject same-day slots
+        // from 18:00 local time on (UTC-6).
+        const todaySV = new Date().toLocaleDateString('en-CA', { timeZone: 'America/El_Salvador' });
+        if (availability.date.toISOString().slice(0, 10) < todaySV) {
             return NextResponse.json(
                 { error: 'Este horario ya pasó' },
                 { status: 400 }
