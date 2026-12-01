@@ -161,7 +161,7 @@ export async function POST(req: NextRequest) {
 
         // Create Instructors
         console.log('🏄 Creating instructor users...');
-        const instructor1 = await prisma.user.create({
+        await prisma.user.create({
             data: {
                 email: 'roberto.surf@example.com',
                 passwordHash: await hashPassword('password123'),
@@ -190,7 +190,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
-        const instructor2 = await prisma.user.create({
+        await prisma.user.create({
             data: {
                 email: 'ana.waves@example.com',
                 passwordHash: await hashPassword('password123'),
@@ -215,7 +215,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
-        const instructor3 = await prisma.user.create({
+        await prisma.user.create({
             data: {
                 email: 'diego.ocean@example.com',
                 passwordHash: await hashPassword('password123'),
@@ -244,7 +244,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
-        const instructor4 = await prisma.user.create({
+        await prisma.user.create({
             data: {
                 email: 'lucia.beach@example.com',
                 passwordHash: await hashPassword('password123'),

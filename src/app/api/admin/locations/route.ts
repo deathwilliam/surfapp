@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { UserType } from '@prisma/client';
 
 // GET: List all locations
-export async function GET(req: NextRequest) {
+export async function GET() {
     try {
         const session = await auth();
 

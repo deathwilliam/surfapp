@@ -8,8 +8,6 @@ import {
     Preview,
     Text,
     Section,
-    Row,
-    Column,
 } from '@react-email/components';
 import * as React from 'react';
 import { buildAppUrl } from '@/lib/resend';
@@ -29,7 +27,6 @@ export const BookingNotificationEmail = ({
     date,
     time,
     location,
-    bookingId,
 }: BookingNotificationEmailProps) => (
     <Html>
         <Head />

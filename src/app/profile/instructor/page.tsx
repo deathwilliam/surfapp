@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Mail, Phone, Calendar, DollarSign, Star, Award, BookOpen } from 'lucide-react';
+import { Mail, Phone, Calendar, Star, Award, BookOpen } from 'lucide-react';
 import { UserType } from '@prisma/client';
 
 async function getInstructorProfile(userId: string) {
