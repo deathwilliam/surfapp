@@ -64,6 +64,9 @@ export async function PATCH(
                 break;
 
             case BookingStatus.cancelled:
+                if (booking.status === BookingStatus.cancelled) {
+                    return NextResponse.json({ error: 'La reserva ya fue cancelada' }, { status: 409 });
+                }
                 // Both can cancel, but only pending or confirmed bookings
                 if (booking.status !== BookingStatus.pending && booking.status !== BookingStatus.confirmed) {
                     return NextResponse.json(
