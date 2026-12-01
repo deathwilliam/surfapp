@@ -17,7 +17,7 @@ import {
     BookOpen
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { UserType } from '@prisma/client';
+import { UserType } from '@/lib/enums';
 import { useCallback, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/providers/LanguageProvider';
