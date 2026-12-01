@@ -24,15 +24,15 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
-    "db:push": "node scripts/guard-db.cjs && prisma db push",
-    "db:migrate": "node scripts/guard-db.cjs && prisma migrate dev",
+    "db:push": "node scripts/guard-db.mjs && prisma db push",
+    "db:migrate": "node scripts/guard-db.mjs && prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "analyze": "cross-env ANALYZE=true npm run build",
-    "db:reset": "node scripts/guard-db.cjs && prisma migrate reset",
+    "db:reset": "node scripts/guard-db.mjs && prisma migrate reset",
     "db:deploy": "prisma migrate deploy"
   },
   "prisma": {

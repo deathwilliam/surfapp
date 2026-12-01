@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UserType } from '@prisma/client';
+import { UserType } from '@/lib/enums';
 
 // Login Schema
 export const loginSchema = z.object({

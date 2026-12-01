@@ -9,8 +9,11 @@
  * (for example a Neon dev branch). Production schema changes go through
  * `prisma migrate deploy`, which this guard does not wrap.
  */
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function readDatabaseUrl() {
     if (process.env.DATABASE_URL) return process.env.DATABASE_URL;

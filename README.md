@@ -78,7 +78,7 @@ A full-stack surf instructor booking platform connecting students with certified
    ```
 
    `db:seed`, `db:reset`, `db:push` and `db:migrate` refuse to run when
-   `DATABASE_URL` is not a local host (`scripts/guard-db.cjs`). Set
+   `DATABASE_URL` is not a local host (`scripts/guard-db.mjs`). Set
    `ALLOW_REMOTE_DB=true` for one command only if you really mean it.
 
 5. **Run the development server**
