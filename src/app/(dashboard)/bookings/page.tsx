@@ -99,7 +99,7 @@ export default async function StudentBookingsPage() {
                                                     {booking.instructor.user.lastName}
                                                 </CardTitle>
                                                 <p className="text-sm text-muted-foreground">
-                                                    Instructor de Surf
+                                                    <T k="surfInstructor" />
                                                 </p>
                                             </div>
                                             <BookingStatusBadge status={booking.status} />
@@ -154,14 +154,14 @@ export default async function StudentBookingsPage() {
                                                     instructorName={`${booking.instructor.user.firstName} ${booking.instructor.user.lastName}`}
                                                 >
                                                     <Button variant="outline" className="w-full" size="sm">
-                                                        Calificar Clase ⭐
+                                                        <T k="rateClass" />
                                                     </Button>
                                                 </ReviewModal>
                                             )}
 
                                             {booking.status === BookingStatus.completed && booking.review && (
                                                 <Button variant="ghost" className="w-full" size="sm" disabled>
-                                                    Clase Calificada ✅
+                                                    <T k="classRated" />
                                                 </Button>
                                             )}
                                         </div>
@@ -244,14 +244,14 @@ export default async function StudentBookingsPage() {
                                                 instructorName={`${booking.instructor.user.firstName} ${booking.instructor.user.lastName}`}
                                             >
                                                 <Button variant="outline" className="mt-2 w-full" size="sm">
-                                                    Dejar Reseña
+                                                    <T k="leaveReview" />
                                                 </Button>
                                             </ReviewModal>
                                         )}
 
                                         {booking.status === BookingStatus.completed && booking.review && (
                                             <Button variant="ghost" className="mt-2 w-full" size="sm" disabled>
-                                                Clase Calificada ✅
+                                                <T k="classRated" />
                                             </Button>
                                         )}
                                     </CardContent>

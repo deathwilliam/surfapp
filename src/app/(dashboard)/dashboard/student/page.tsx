@@ -9,6 +9,7 @@ import { isPastSlot, formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { BookingStatus } from '@prisma/client';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { T } from '@/components/ui/T';
 
 async function getStudentStats(userId: string) {
     const bookings = await prisma.booking.findMany({
@@ -77,15 +78,15 @@ export default async function StudentDashboard() {
             <div className="mb-8 flex items-center justify-between">
                 <div>
                     <h1 className="font-heading text-3xl font-bold text-primary">
-                        Hola, {session.user.firstName}! 👋
+                        <T k="studentGreeting" /> {session.user.firstName}! 👋
                     </h1>
                     <p className="text-muted-foreground">
-                        Bienvenido a tu panel de estudiante.
+                        <T k="studentDashboardSubtitle" />
                     </p>
                 </div>
                 <Link href="/search">
                     <Button className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white shadow-md transition-all hover:scale-105">
-                        Nueva Reserva 🏄‍♂️
+                        <T k="newBooking" />
                     </Button>
                 </Link>
             </div>
@@ -94,15 +95,15 @@ export default async function StudentDashboard() {
                 {/* Upcoming Classes Stat */}
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Próximas Clases</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="upcomingClasses" /></CardTitle>
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{upcomingBookings.length}</div>
                         <p className="text-xs text-muted-foreground">
                             {upcomingBookings.length > 0
-                                ? 'Prepárate para surfear 🏄‍♂️'
-                                : 'No tienes clases programadas'}
+                                ? <T k="studentReadyToSurf" />
+                                : <T k="noBookings" />}
                         </p>
                     </CardContent>
                 </Card>
@@ -110,13 +111,13 @@ export default async function StudentDashboard() {
                 {/* Completed Classes Stat */}
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Clases Completadas</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="studentCompletedClasses" /></CardTitle>
                         <Award className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{completedBookings.length}</div>
                         <p className="text-xs text-muted-foreground">
-                            {totalHours} horas de surf totales
+                            {totalHours} <T k="studentTotalSurfHours" />
                         </p>
                     </CardContent>
                 </Card>
@@ -124,13 +125,13 @@ export default async function StudentDashboard() {
                 {/* Total Spent Stat */}
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Inversión Total</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="studentTotalSpent" /></CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">${totalSpent}</div>
                         <p className="text-xs text-muted-foreground">
-                            En tu aprendizaje de surf
+                            <T k="studentLearningDesc" />
                         </p>
                     </CardContent>
                 </Card>
@@ -139,7 +140,7 @@ export default async function StudentDashboard() {
             <div className="mt-10 grid gap-6 md:grid-cols-2">
                 {/* Next Lesson Card */}
                 <div>
-                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary">Tu Próxima Clase</h2>
+                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="studentNextClass" /></h2>
                     {nextBooking ? (
                         <Card className="border-blue-200 shadow-md bg-white">
                             <CardHeader>
@@ -163,7 +164,7 @@ export default async function StudentDashboard() {
                                                 {nextBooking.instructor.user.lastName}
                                             </CardTitle>
                                             <p className="text-sm text-muted-foreground">
-                                                Instructor de Surf
+                                                <T k="surfInstructor" />
                                             </p>
                                         </div>
                                     </div>
@@ -175,8 +176,8 @@ export default async function StudentDashboard() {
                                         }
                                     >
                                         {nextBooking.status === BookingStatus.confirmed
-                                            ? 'Confirmada'
-                                            : 'Pendiente'}
+                                            ? <T k="statusConfirmed" />
+                                            : <T k="statusPending" />}
                                     </Badge>
                                 </div>
                             </CardHeader>
@@ -207,12 +208,12 @@ export default async function StudentDashboard() {
                                     <Link href={`/dashboard/messages/${nextBooking.id}`} className="flex-1">
                                         <Button variant="outline" className="w-full">
                                             <MessageSquare className="mr-2 h-4 w-4" />
-                                            Mensaje
+                                            <T k="studentMessageBtn" />
                                         </Button>
                                     </Link>
                                     <Link href="/bookings" className="flex-1">
                                         <Button variant="outline" className="w-full">
-                                            Ver Detalles
+                                            <T k="studentViewDetails" />
                                         </Button>
                                     </Link>
                                 </div>
@@ -221,12 +222,12 @@ export default async function StudentDashboard() {
                     ) : (
                         <Card className="flex h-[250px] flex-col items-center justify-center text-center">
                             <Calendar className="mb-4 h-12 w-12 text-muted-foreground/50" />
-                            <h3 className="text-lg font-semibold">Sin clases próximas</h3>
+                            <h3 className="text-lg font-semibold"><T k="studentNoUpcomingTitle" /></h3>
                             <p className="mb-4 text-sm text-muted-foreground">
-                                ¿Listo para volver al agua?
+                                <T k="studentNoUpcomingDesc" />
                             </p>
                             <Link href="/search">
-                                <Button>Reservar Clase</Button>
+                                <Button><T k="studentBookClass" /></Button>
                             </Link>
                         </Card>
                     )}
@@ -234,16 +235,15 @@ export default async function StudentDashboard() {
 
                 {/* Recent Activity / Tips */}
                 <div>
-                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary">Consejo del Día</h2>
+                    <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="studentTipTitle" /></h2>
                     <Card className="h-full bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
                         <CardContent className="flex h-full flex-col justify-center p-6">
                             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                                 <TrendingUp className="h-6 w-6 text-primary" />
                             </div>
-                            <h3 className="mb-2 text-lg font-bold">La constancia es clave</h3>
+                            <h3 className="mb-2 text-lg font-bold"><T k="studentTipHeading" /></h3>
                             <p className="text-muted-foreground">
-                                &quot;El surf no se trata solo de pararse en la tabla, sino de entender el océano.
-                                Cada sesión te enseña algo nuevo, incluso si no atrapas la mejor ola del día.&quot;
+                                <T k="studentTipBody" />
                             </p>
                         </CardContent>
                     </Card>
