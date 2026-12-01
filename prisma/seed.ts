@@ -1,3 +1,5 @@
+// Refuses to run against a non-local database (see scripts/guard-db.cjs).
+import '../scripts/guard-db.cjs';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
