@@ -2,11 +2,10 @@ import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Calendar, DollarSign, Shield } from 'lucide-react';
+import { fetchInternalApi } from '@/lib/internal-api';
 
 async function getAdminStats() {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/admin/stats`, {
-        cache: 'no-store',
-    });
+    const response = await fetchInternalApi('/api/admin/stats');
     if (!response.ok) return null;
     return response.json();
 }
@@ -40,9 +39,9 @@ export default async function AdminDashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.users.total}</div>
+                        <div className="text-2xl font-bold">{stats.totalUsers}</div>
                         <p className="text-xs text-muted-foreground">
-                            {stats.users.students} estudiantes, {stats.users.instructors} instructores
+                            {stats.totalStudents} estudiantes, {stats.totalInstructors} instructores
                         </p>
                     </CardContent>
                 </Card>
@@ -52,9 +51,9 @@ export default async function AdminDashboardPage() {
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.bookings.total}</div>
+                        <div className="text-2xl font-bold">{stats.totalBookings}</div>
                         <p className="text-xs text-muted-foreground">
-                            {stats.bookings.completed} completadas
+                            {stats.completedBookings} completadas
                         </p>
                     </CardContent>
                 </Card>
@@ -64,9 +63,9 @@ export default async function AdminDashboardPage() {
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">${stats.revenue.total}</div>
+                        <div className="text-2xl font-bold">${stats.totalRevenue}</div>
                         <p className="text-xs text-muted-foreground">
-                            +20.1% desde el mes pasado
+                            De reservas completadas
                         </p>
                     </CardContent>
                 </Card>
@@ -76,7 +75,7 @@ export default async function AdminDashboardPage() {
                         <Shield className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.users.pendingInstructors || 0}</div>
+                        <div className="text-2xl font-bold">{stats.pendingVerifications || 0}</div>
                         <p className="text-xs text-muted-foreground">
                             Requieren verificación
                         </p>

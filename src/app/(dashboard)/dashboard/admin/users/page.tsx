@@ -12,11 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { fetchInternalApi } from '@/lib/internal-api';
 
 async function getUsers() {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/admin/users`, {
-        cache: 'no-store',
-    });
+    const response = await fetchInternalApi('/api/admin/users');
     if (!response.ok) return [];
     return response.json();
 }

@@ -176,7 +176,7 @@ The app uses NextAuth.js v5 with credentials provider. Passwords are hashed usin
 
 Default test accounts (after seeding):
 - **Admin:** admin@surfapp.com / admin123
-- **Instructor:** juan.perez@example.com / password123
+- **Instructor:** roberto.surf@example.com / password123
 - **Student:** carlos.martinez@example.com / password123
 
 ## 📱 Responsive Design

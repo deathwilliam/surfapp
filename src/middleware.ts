@@ -8,10 +8,14 @@ import type { NextRequest } from 'next/server';
 export async function middleware(req: NextRequest) {
     const path = req.nextUrl.pathname;
 
-    // Get JWT token (validates signature automatically)
+    // Get JWT token (validates signature automatically).
+    // On HTTPS Auth.js names the cookie `__Secure-authjs.session-token`, but
+    // getToken() looks for the non-secure name unless secureCookie is set,
+    // so without it every user is bounced to /login in production.
     const token = await getToken({
         req,
-        secret: process.env.NEXTAUTH_SECRET,
+        secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
+        secureCookie: req.nextUrl.protocol === 'https:',
     });
 
     // No valid token = redirect to login
@@ -22,7 +26,8 @@ export async function middleware(req: NextRequest) {
     }
 
     // Extract role from verified token (not spoofeable)
-    const userRole = token.role as string | undefined;
+    // The jwt callback in src/lib/auth.ts stores it as `userType`, not `role`.
+    const userRole = token.userType as string | undefined;
 
     // Role-based access control
     if (path.startsWith('/dashboard/instructor')) {
