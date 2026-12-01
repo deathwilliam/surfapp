@@ -106,16 +106,16 @@ export default async function InstructorDashboard() {
 
     return (
         <div className="container py-10">
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="font-heading text-3xl font-bold text-primary">
+                    <h1 className="font-heading text-3xl font-bold text-foreground">
                         <T k="instructorDashboardTitle" />
                     </h1>
                     <p className="text-muted-foreground">
                         <T k="instructorDashboardSubtitle" />
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Link href="/profile/instructor">
                         <Button variant="outline"><T k="profile" /></Button>
                     </Link>
@@ -127,7 +127,7 @@ export default async function InstructorDashboard() {
 
             {/* Stats Cards */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="instructorTotalEarnings" /></CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -139,7 +139,7 @@ export default async function InstructorDashboard() {
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="instructorStudentsStat" /></CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
@@ -151,7 +151,7 @@ export default async function InstructorDashboard() {
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="instructorHoursTaught" /></CardTitle>
                         <Clock className="h-4 w-4 text-muted-foreground" />
@@ -163,7 +163,7 @@ export default async function InstructorDashboard() {
                         </p>
                     </CardContent>
                 </Card>
-                <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
+                <Card className="border-border bg-card shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium"><T k="instructorActiveClasses" /></CardTitle>
                         <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -179,7 +179,7 @@ export default async function InstructorDashboard() {
 
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-7">
                 {/* Chart */}
-                <Card className="col-span-4 border-blue-100 shadow-sm">
+                <Card className="col-span-full lg:col-span-4 border-border shadow-sm">
                     <CardHeader>
                         <CardTitle><T k="instructorEarningsOverview" /></CardTitle>
                     </CardHeader>
@@ -189,7 +189,7 @@ export default async function InstructorDashboard() {
                 </Card>
 
                 {/* Recent Activity / Upcoming Classes */}
-                <Card className="col-span-3 border-blue-100 shadow-sm">
+                <Card className="col-span-full lg:col-span-3 border-border shadow-sm">
                     <CardHeader>
                         <CardTitle><T k="upcomingClasses" /></CardTitle>
                     </CardHeader>
@@ -222,8 +222,9 @@ export default async function InstructorDashboard() {
                                                 +${Number(booking.price)}
                                             </span>
                                             <Link href={`/dashboard/messages?bookingId=${booking.id}`}>
-                                                <Button size="sm" variant="ghost">
+                                                <Button size="icon" variant="ghost" className="h-10 w-10">
                                                     <MessageSquare className="h-4 w-4" />
+                                                    <span className="sr-only"><T k="messages" /></span>
                                                 </Button>
                                             </Link>
                                         </div>

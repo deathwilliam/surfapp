@@ -43,6 +43,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
     const [date, setDate] = useState<Date | undefined>(new Date());
     const [slots, setSlots] = useState<TimeSlot[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
     // New slot state
@@ -52,6 +53,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
 
     const fetchSlots = useCallback(async (selectedDate: Date) => {
         setIsLoading(true);
+        setLoadError(false);
         try {
             // Slot dates are calendar days (DATE column): ask for that exact
             // day. Local-midnight ISO strings shifted the range by the UTC
@@ -69,6 +71,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
             const data = await response.json();
             setSlots(data);
         } catch (error) {
+            setLoadError(true);
             toast.error(t('availabilityLoadError'));
             console.error(error);
         } finally {
@@ -148,8 +151,8 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
 
     return (
         <div className="grid gap-6 md:grid-cols-[300px_1fr]">
-            <Card className="border-blue-100 shadow-sm">
-                <CardContent className="p-4">
+            <Card className="border-border shadow-sm">
+                <CardContent className="p-4 flex justify-center overflow-x-auto">
                     <Calendar
                         mode="single"
                         selected={date}
@@ -162,7 +165,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
             </Card>
 
             <div className="space-y-6">
-                <Card className="border-blue-100 shadow-sm">
+                <Card className="border-border shadow-sm">
                     <CardHeader>
                         <CardTitle>
                             {date
@@ -173,7 +176,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="flex flex-wrap items-end gap-4 rounded-lg border border-blue-100 bg-blue-50/30 p-4">
+                        <div className="flex flex-wrap items-end gap-4 rounded-lg border border-border bg-muted/40 p-4">
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">{t('availabilityLocationLabel')}</label>
                                 <Select value={locationId} onValueChange={setLocationId}>
@@ -231,10 +234,19 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                         </div>
 
                         <div className="space-y-4">
-                            <h4 className="font-medium">{t('availabilityAvailableSlots')}</h4>
+                            <h2 className="font-medium">{t('availabilityAvailableSlots')}</h2>
                             {isLoading ? (
-                                <div className="flex justify-center p-8">
+                                <div role="status" aria-live="polite" className="flex justify-center p-8">
                                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                                </div>
+                            ) : loadError ? (
+                                <div className="flex flex-col items-center gap-3 py-8 text-center">
+                                    <p className="text-sm text-destructive">{t('availabilityLoadError')}</p>
+                                    {date && (
+                                        <Button variant="outline" size="sm" onClick={() => void fetchSlots(date)}>
+                                            {t('retry')}
+                                        </Button>
+                                    )}
                                 </div>
                             ) : slots.length === 0 ? (
                                 <p className="text-center text-muted-foreground py-8">
@@ -245,7 +257,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                     {slots.map((slot) => (
                                         <div
                                             key={slot.id}
-                                            className={`flex items-center justify-between rounded-md border p-3 ${!slot.isAvailable ? 'bg-muted opacity-50' : 'bg-card'
+                                            className={`flex items-center justify-between rounded-md border p-3 ${!slot.isAvailable ? 'bg-muted opacity-70' : 'bg-card'
                                                 }`}
                                         >
                                             <div className="flex flex-col">
@@ -257,7 +269,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                     {slot.location.name}
                                                 </span>
                                                 {!slot.isAvailable && (
-                                                    <span className="text-xs text-primary font-medium">
+                                                    <span className="text-xs text-secondary font-medium">
                                                         {t('availabilityBookedBadge')}
                                                     </span>
                                                 )}
@@ -267,7 +279,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                     variant="ghost"
                                                     size="icon"
                                                     aria-label={t('availabilityDeleteAria')}
-                                                    className="h-8 w-8 text-destructive hover:text-destructive/90"
+                                                    className="h-10 w-10 text-destructive hover:text-destructive/90"
                                                     onClick={() => handleDeleteSlot(slot.id)}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
