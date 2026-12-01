@@ -227,9 +227,19 @@ Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL
 
 Wait until `docker exec surf-test pg_isready -U surf_test -d surf_test` succeeds
 before applying migrations. CI provisions and health-checks this database
-automatically. Unit tests alone can be run with `npx vitest run --exclude
-'**/*.integration.test.ts'`. Build verification uses dummy service credentials
+automatically. Tests without a database can be run with `npx vitest run --exclude
+'**/*.integration.test.ts' --exclude '**/seed.cleanup.test.ts'`. Build verification uses dummy service credentials
 as listed in `.github/workflows/ci.yml`.
+
+Prisma 6.19 reads its schema/migration paths and seed command from
+`prisma.config.ts`. Its `dotenv/config` import loads local `.env` values without
+overriding shell variables. The CLI seed still imports `scripts/guard-db.mjs`
+before calling the shared `src/lib/demo-seed.ts` implementation; the API calls
+that same implementation only after its unchanged key/production guard.
+The historical datasets remain distinct: CLI has 9 locations, 6 instructors,
+3 students and 1 admin; API has 5 locations, 4 instructors, 3 students and 1 admin.
+`node scripts/inspect-seed.mjs` reports row counts for all ten application tables
+without changing data. Neither schema nor migrations were changed for this cleanup.
 
 ## 📱 Responsive Design
 
