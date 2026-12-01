@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { Location } from '@prisma/client';
+import type { Location } from '@prisma/client';
 
 interface EditLocationClientProps {
     location: Location;

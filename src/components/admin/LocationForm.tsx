@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Location } from '@prisma/client';
+import type { Location } from '@prisma/client';
 import { Loader2, Save, Plus } from 'lucide-react';
 
 const locationSchema = z.object({

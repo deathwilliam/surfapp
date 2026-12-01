@@ -3,7 +3,7 @@
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { UserType } from '@prisma/client';
+import { UserType } from '@/lib/enums';
 import {
     DropdownMenu,
     DropdownMenuContent,

@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { BookingStatus } from '@prisma/client';
+import { BookingStatus } from '@/lib/enums';
 import { BookingActions } from '@/components/booking/BookingActions';
 import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 
