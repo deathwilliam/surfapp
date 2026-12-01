@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { AvailabilityManager } from '@/components/instructor/AvailabilityManager';
 import { Separator } from '@/components/ui/separator';
 import prisma from '@/lib/prisma';
+import { T } from '@/components/ui/T';
 
 export default async function AvailabilityPage() {
     const session = await auth();
@@ -19,9 +20,9 @@ export default async function AvailabilityPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-2xl font-bold text-primary">Gestión de Disponibilidad</h3>
+                <h3 className="text-2xl font-bold text-primary"><T k="instructorAvailabilityTitle" /></h3>
                 <p className="text-sm text-muted-foreground">
-                    Configura los horarios en los que estás disponible para dar clases.
+                    <T k="instructorAvailabilityDesc" />
                 </p>
             </div>
             <Separator className="bg-blue-100" />

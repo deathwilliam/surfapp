@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { BookingList } from '@/components/instructor/BookingList';
 import { Separator } from '@/components/ui/separator';
+import { T } from '@/components/ui/T';
 
 export default async function BookingsPage() {
     const session = await auth();
@@ -54,9 +55,9 @@ export default async function BookingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-medium">Gestión de Reservas</h3>
+                <h3 className="text-lg font-medium"><T k="instructorBookingsTitle" /></h3>
                 <p className="text-sm text-muted-foreground">
-                    Revisa y gestiona las solicitudes de reserva de tus estudiantes.
+                    <T k="instructorBookingsDesc" />
                 </p>
             </div>
             <Separator />

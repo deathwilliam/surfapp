@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AdminUser } from '@/lib/admin/users';
 import {
     Table,
@@ -13,9 +13,10 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface Instructor {
     id: string;
@@ -32,15 +33,12 @@ interface Instructor {
 
 export default function AdminInstructorsPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [instructors, setInstructors] = useState<Instructor[]>([]);
     const [loading, setLoading] = useState(true);
     const [processingId, setProcessingId] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchInstructors();
-    }, []);
-
-    const fetchInstructors = async () => {
+    const fetchInstructors = useCallback(async () => {
         try {
             const response = await fetch('/api/admin/users?userType=instructor');
             if (response.ok) {
@@ -56,10 +54,15 @@ export default function AdminInstructorsPage() {
             }
         } catch (error) {
             console.error('Error fetching instructors:', error);
+            toast.error(t('adminInstructorsLoadError'));
         } finally {
             setLoading(false);
         }
-    };
+    }, [t]);
+
+    useEffect(() => {
+        void fetchInstructors();
+    }, [fetchInstructors]);
 
     const verifyInstructor = async (id: string, verified: boolean) => {
         setProcessingId(id);
@@ -72,27 +75,27 @@ export default function AdminInstructorsPage() {
 
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                throw new Error(data?.error || 'Error al actualizar estado');
+                throw new Error(data?.error || t('adminInstructorVerifyError'));
             }
 
-            toast.success(verified ? 'Instructor verificado' : 'Verificación rechazada');
+            toast.success(verified ? t('adminInstructorVerifiedSuccess') : t('adminInstructorRejectedSuccess'));
             fetchInstructors();
             router.refresh();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al procesar la solicitud');
+            toast.error(error instanceof Error ? error.message : t('adminInstructorVerifyError'));
         } finally {
             setProcessingId(null);
         }
     };
 
-    if (loading) return <div>Cargando...</div>;
+    if (loading) return <div>{t('loading')}</div>;
 
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Verificación de Instructores</h1>
+                <h1 className="text-3xl font-bold tracking-tight">{t('adminInstructorsTitle')}</h1>
                 <p className="text-muted-foreground">
-                    Revisa y verifica los perfiles de instructores.
+                    {t('adminInstructorsSubtitle')}
                 </p>
             </div>
 
@@ -100,11 +103,11 @@ export default function AdminInstructorsPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Instructor</TableHead>
-                            <TableHead>Experiencia</TableHead>
-                            <TableHead>Certificaciones</TableHead>
-                            <TableHead>Estado</TableHead>
-                            <TableHead className="text-right">Acciones</TableHead>
+                            <TableHead>{t('instructorLabel')}</TableHead>
+                            <TableHead>{t('adminTableExperience')}</TableHead>
+                            <TableHead>{t('adminTableCertifications')}</TableHead>
+                            <TableHead>{t('tableStatus')}</TableHead>
+                            <TableHead className="text-right">{t('tableActions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -120,7 +123,7 @@ export default function AdminInstructorsPage() {
                                         <div className="text-sm text-muted-foreground">{instructor.user.email}</div>
                                     </div>
                                 </TableCell>
-                                <TableCell>{instructor.experience} años</TableCell>
+                                <TableCell>{instructor.experience} {t('adminYearsUnit')}</TableCell>
                                 <TableCell>
                                     <div className="flex flex-wrap gap-1">
                                         {instructor.certifications.map((cert, i) => (
@@ -132,7 +135,7 @@ export default function AdminInstructorsPage() {
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant={instructor.isVerified ? 'default' : 'secondary'}>
-                                        {instructor.isVerified ? 'Verificado' : 'Pendiente'}
+                                        {instructor.isVerified ? t('verified') : t('statusPending')}
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">

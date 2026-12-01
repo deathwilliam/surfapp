@@ -2,6 +2,7 @@ import { Star } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { T } from '@/components/ui/T';
 
 export interface Review {
     id: string;
@@ -23,8 +24,8 @@ export function ReviewList({ reviews }: ReviewListProps) {
     if (reviews.length === 0) {
         return (
             <div className="text-center py-8 text-muted-foreground">
-                <p>Este instructor aún no tiene reseñas.</p>
-                <p className="text-sm mt-2">¡Sé el primero en reservar una clase y compartir tu experiencia!</p>
+                <p><T k="reviewsEmptyTitle" /></p>
+                <p className="text-sm mt-2"><T k="reviewsEmptyDesc" /></p>
             </div>
         );
     }

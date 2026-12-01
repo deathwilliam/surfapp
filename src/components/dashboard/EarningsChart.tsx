@@ -9,6 +9,7 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from 'recharts';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface EarningsChartProps {
     data: {
@@ -18,6 +19,8 @@ interface EarningsChartProps {
 }
 
 export function EarningsChart({ data }: EarningsChartProps) {
+    const { t } = useLanguage();
+
     return (
         <ResponsiveContainer width="100%" height={350}>
             <BarChart data={data}>
@@ -45,7 +48,7 @@ export function EarningsChart({ data }: EarningsChartProps) {
                 <Tooltip
                     cursor={{ fill: 'transparent' }}
                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value: number) => [`$${value}`, 'Ingresos']}
+                    formatter={(value: number) => [`$${value}`, t('earningsLabel')]}
                 />
                 <Bar
                     dataKey="total"

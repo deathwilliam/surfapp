@@ -7,10 +7,11 @@ import { useVisibilityPolling } from '@/hooks/useVisibilityPolling';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { enUS, es } from 'date-fns/locale';
 import { Send } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface Message {
     id: string;
@@ -29,9 +30,9 @@ interface ChatWindowProps {
     otherUserName: string;
 }
 
-export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
-    // console.log('[ChatWindow] Received props:', { bookingId, otherUserName });
+export function ChatWindow({ bookingId }: ChatWindowProps) {
     const { data: session } = useSession();
+    const { t, language } = useLanguage();
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -104,12 +105,12 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
             } else {
                 const error = await res.json();
                 console.error('Error sending message:', error);
-                toast.error(error.error || 'Error al enviar mensaje');
+                toast.error(error.error || t('chatSendError'));
                 setNewMessage(messageToSend); // Restore message on error
             }
         } catch (error) {
             console.error('Error sending message:', error);
-            toast.error('Error al enviar mensaje. Por favor intenta de nuevo.');
+            toast.error(t('chatSendErrorRetry'));
             setNewMessage(messageToSend); // Restore message on error
         } finally {
             setIsLoading(false);
@@ -123,7 +124,7 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
         }
     };
 
-    if (!session) return <div>Inicia sesión para ver los mensajes.</div>;
+    if (!session) return <div>{t('chatLoginRequired')}</div>;
 
     return (
         <Card className="flex h-[500px] flex-col">
@@ -159,7 +160,7 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
                                         <p className="text-sm">{message.messageText}</p>
                                         <p className={`mt-1 text-[10px] ${isMe ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
                                             {format(new Date(message.createdAt), 'HH:mm', {
-                                                locale: es,
+                                                locale: language === 'es' ? es : enUS,
                                             })}
                                         </p>
                                     </div>
@@ -173,7 +174,7 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
             <CardFooter className="border-t p-3">
                 <div className="flex w-full gap-2">
                     <Textarea
-                        placeholder="Escribe un mensaje..."
+                        placeholder={t('chatPlaceholder')}
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
@@ -182,7 +183,7 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
                     />
                     <Button
                         size="icon"
-                        aria-label="Enviar mensaje"
+                        aria-label={t('chatSendAria')}
                         onClick={handleSendMessage}
                         disabled={isLoading || !newMessage.trim()}
                     >

@@ -12,6 +12,7 @@ import { formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { BookingStatus } from '@/lib/enums';
 import { BookingActions } from '@/components/booking/BookingActions';
 import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface Booking {
     id: string;
@@ -35,10 +36,12 @@ interface BookingListProps {
 }
 
 export function BookingList({ bookings }: BookingListProps) {
+    const { t } = useLanguage();
+
     if (bookings.length === 0) {
         return (
             <div className="text-center py-12 border rounded-lg bg-muted/10">
-                <p className="text-muted-foreground">No tienes reservas registradas.</p>
+                <p className="text-muted-foreground">{t('instructorNoBookingsRecorded')}</p>
             </div>
         );
     }
@@ -48,11 +51,11 @@ export function BookingList({ bookings }: BookingListProps) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Estudiante</TableHead>
-                        <TableHead>Fecha y Hora</TableHead>
-                        <TableHead>Ubicación</TableHead>
-                        <TableHead>Estado</TableHead>
-                        <TableHead className="text-right">Acciones</TableHead>
+                        <TableHead>{t('tableStudent')}</TableHead>
+                        <TableHead>{t('tableDateTime')}</TableHead>
+                        <TableHead>{t('tableLocation')}</TableHead>
+                        <TableHead>{t('tableStatus')}</TableHead>
+                        <TableHead className="text-right">{t('tableActions')}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

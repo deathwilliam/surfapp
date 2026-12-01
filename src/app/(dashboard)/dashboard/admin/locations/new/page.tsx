@@ -2,25 +2,25 @@
 
 import { LocationForm, LocationFormData } from '@/components/admin/LocationForm';
 import { createLocation } from '../actions';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 export default function NewLocationPage() {
-    const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = async (data: LocationFormData) => {
         try {
             setIsLoading(true);
             await createLocation(data);
-            toast.success('Ubicación creada exitosamente');
+            toast.success(t('adminLocationCreated'));
         } catch (error) {
             console.error(error);
-            toast.error('Error al crear la ubicación');
+            toast.error(t('adminLocationCreateError'));
         } finally {
             setIsLoading(false);
         }
@@ -35,9 +35,9 @@ export default function NewLocationPage() {
                     </Button>
                 </Link>
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Nueva Ubicación</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">{t('adminNewLocation')}</h1>
                     <p className="text-muted-foreground">
-                        Agrega una nueva ubicación para las clases de surf.
+                        {t('adminNewLocationSubtitle')}
                     </p>
                 </div>
             </div>

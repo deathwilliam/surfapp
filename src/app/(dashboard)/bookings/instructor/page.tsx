@@ -11,6 +11,8 @@ import { format } from 'date-fns';
 import { slotWallClock, todayInSV } from '@/lib/dates';
 import { es } from 'date-fns/locale';
 import { BookingStatus, UserType } from '@prisma/client';
+import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
+import { T } from '@/components/ui/T';
 
 async function getInstructorBookings(instructorProfileId: string) {
     const bookings = await prisma.booking.findMany({
@@ -80,8 +82,8 @@ export default async function InstructorBookingsPage() {
     return (
         <div className="container py-10">
             <div className="mb-8">
-                <h1 className="font-heading text-3xl font-bold">Mis Clases</h1>
-                <p className="text-muted-foreground">Gestiona tus reservas y alumnos</p>
+                <h1 className="font-heading text-3xl font-bold"><T k="myClasses" /></h1>
+                <p className="text-muted-foreground"><T k="instructorBookingsSubtitle" /></p>
             </div>
 
             {/* Stats */}
@@ -89,7 +91,7 @@ export default async function InstructorBookingsPage() {
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Clases Hoy
+                            <T k="classesToday" />
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -99,7 +101,7 @@ export default async function InstructorBookingsPage() {
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Próximas Clases
+                            <T k="upcomingClasses" />
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -109,7 +111,7 @@ export default async function InstructorBookingsPage() {
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-sm font-medium text-muted-foreground">
-                            Pendientes
+                            <T k="pendingLabel" />
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -121,7 +123,7 @@ export default async function InstructorBookingsPage() {
             {/* Today's Classes */}
             {todayBookings.length > 0 && (
                 <div className="mb-10">
-                    <h2 className="mb-4 font-heading text-2xl font-bold">Clases de Hoy</h2>
+                    <h2 className="mb-4 font-heading text-2xl font-bold"><T k="todaysClasses" /></h2>
                     <div className="grid gap-4">
                         {todayBookings.map((booking) => (
                             <Card key={booking.id} className="border-primary">
@@ -168,7 +170,7 @@ export default async function InstructorBookingsPage() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <Badge>{booking.status}</Badge>
+                                        <BookingStatusBadge status={booking.status} />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -179,7 +181,7 @@ export default async function InstructorBookingsPage() {
 
             {/* Upcoming Classes */}
             <div className="mb-10">
-                <h2 className="mb-4 font-heading text-2xl font-bold">Próximas Clases</h2>
+                <h2 className="mb-4 font-heading text-2xl font-bold"><T k="upcomingClasses" /></h2>
                 {upcomingBookings.length > 0 ? (
                     <div className="grid gap-4">
                         {upcomingBookings.map((booking) => (
@@ -237,15 +239,15 @@ export default async function InstructorBookingsPage() {
                                                 }
                                             >
                                                 {booking.status === BookingStatus.confirmed
-                                                    ? 'Confirmada'
-                                                    : 'Pendiente'}
+                                                    ? <T k="statusConfirmed" />
+                                                    : <T k="statusPending" />}
                                             </Badge>
                                             <p className="mt-2 font-semibold text-primary">
                                                 ${Number(booking.price)}
                                             </p>
                                             <Link href={`/bookings/${booking.id}/chat`}>
                                                 <Button variant="ghost" size="sm" className="mt-2">
-                                                    Chat
+                                                    <T k="chatLabel" />
                                                 </Button>
                                             </Link>
                                         </div>
@@ -258,9 +260,9 @@ export default async function InstructorBookingsPage() {
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center py-10 text-center">
                             <Calendar className="mb-4 h-12 w-12 text-muted-foreground" />
-                            <h3 className="mb-2 font-semibold">No tienes clases programadas</h3>
+                            <h3 className="mb-2 font-semibold"><T k="noBookings" /></h3>
                             <p className="text-sm text-muted-foreground">
-                                Las nuevas reservas aparecerán aquí
+                                <T k="newBookingsAppearHere" />
                             </p>
                         </CardContent>
                     </Card>

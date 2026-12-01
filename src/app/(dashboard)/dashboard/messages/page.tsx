@@ -3,6 +3,7 @@ import { visibleMessagesFor } from '@/lib/messages';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { ConversationList } from '@/components/messages/ConversationList';
+import { T } from '@/components/ui/T';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,7 +84,7 @@ export default async function MessagesPage() {
 
     return (
         <div className="container py-6">
-            <h1 className="mb-6 font-heading text-3xl font-bold text-primary">Mensajes</h1>
+            <h1 className="mb-6 font-heading text-3xl font-bold text-primary"><T k="messagesTitle" /></h1>
             <ConversationList conversations={conversations} />
         </div>
     );

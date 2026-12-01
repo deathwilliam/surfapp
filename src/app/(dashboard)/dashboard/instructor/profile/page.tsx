@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { ProfileForm } from '@/components/instructor/ProfileForm';
 import { Separator } from '@/components/ui/separator';
+import { T } from '@/components/ui/T';
 
 export default async function InstructorProfilePage() {
     const session = await auth();
@@ -19,7 +20,7 @@ export default async function InstructorProfilePage() {
     });
 
     if (!instructor || !instructor.instructorProfile) {
-        return <div>Error al cargar el perfil</div>;
+        return <div><T k="instructorProfileError" /></div>;
     }
 
     const locations = await prisma.location.findMany({
@@ -38,9 +39,9 @@ export default async function InstructorProfilePage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-2xl font-bold text-primary">Perfil de Instructor</h3>
+                <h3 className="text-2xl font-bold text-primary"><T k="instructorProfileTitle" /></h3>
                 <p className="text-sm text-muted-foreground">
-                    Actualiza tu información pública. Las ubicaciones se configuran al crear horarios disponibles.
+                    <T k="instructorProfileDesc" />
                 </p>
             </div>
             <Separator className="bg-blue-100" />
