@@ -27,3 +27,11 @@ export function formatSlotTime(time: Date): string {
         timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).format(time);
 }
+
+/** For date-fns `format()` (which uses the runtime's local timezone): a local
+ * Date with the same calendar/clock fields as a DATE/TIME column wrapper, so
+ * the output is the stored Salvadoran value on the server and in any browser. */
+export function slotWallClock(value: Date | string): Date {
+    const d = new Date(value);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes());
+}

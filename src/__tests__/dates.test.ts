@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { formatSlotDate, formatSlotTime, isPastSlot, todayInSV } from '@/lib/dates';
+import { format } from 'date-fns';
+import { formatSlotDate, formatSlotTime, isPastSlot, slotWallClock, todayInSV } from '@/lib/dates';
 
 describe('Salvadoran calendar dates and SQL wall times', () => {
     it.each([
@@ -25,5 +26,14 @@ describe('Salvadoran calendar dates and SQL wall times', () => {
         expect(formatSlotTime(new Date('1970-01-01T09:30:00Z'))).toBe('09:30');
         expect(formatSlotTime(new Date('1970-01-01T00:00:00Z'))).toBe('00:00');
         expect(formatSlotTime(new Date('1970-01-01T23:59:00Z'))).toBe('23:59');
+    });
+});
+
+describe('slotWallClock for date-fns formatting', () => {
+    it('keeps the stored calendar day and clock regardless of the runtime timezone', () => {
+        // DATE 2026-12-05 and TIME 09:30 as Prisma returns them (UTC wrappers)
+        expect(format(slotWallClock(new Date('2026-12-05T00:00:00Z')), 'yyyy-MM-dd')).toBe('2026-12-05');
+        expect(format(slotWallClock(new Date('1970-01-01T09:30:00Z')), 'HH:mm')).toBe('09:30');
+        expect(format(slotWallClock('1970-01-01T23:59:00.000Z'), 'HH:mm')).toBe('23:59');
     });
 });

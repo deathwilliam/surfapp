@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { slotWallClock } from '@/lib/dates';
 import { es } from 'date-fns/locale';
 import Link from 'next/link';
 import { Trash2, MessageSquare } from 'lucide-react';
@@ -160,7 +161,7 @@ export function ConversationList({ conversations: initialConversations }: Conver
                                                     : 'Inicia una conversación...'}
                                             </p>
                                             <Badge variant="outline" className="ml-2 shrink-0">
-                                                {format(new Date(conversation.bookingDate), 'dd/MM/yyyy')}
+                                                {format(slotWallClock(conversation.bookingDate), 'dd/MM/yyyy')}
                                             </Badge>
                                         </div>
                                     </div>
