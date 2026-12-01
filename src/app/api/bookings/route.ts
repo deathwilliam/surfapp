@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { isPastSlot, formatSlotDate, formatSlotTime } from '@/lib/dates';
+import { isPastSlot, hasSlotStarted, formatSlotDate, formatSlotTime } from '@/lib/dates';
 import { NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 
@@ -55,7 +55,9 @@ export async function POST(req: Request) {
             );
         }
 
-        if (isPastSlot(availability.date)) {
+        // isPastSlot compares dates only; hasSlotStarted also rejects a slot
+        // from earlier today (e.g. 08:00 booked at 22:00 El Salvador time).
+        if (isPastSlot(availability.date) || hasSlotStarted(availability.date, availability.startTime)) {
             return NextResponse.json(
                 { error: 'Este horario ya pasó' },
                 { status: 400 }
