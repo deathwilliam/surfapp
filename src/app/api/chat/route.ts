@@ -1,6 +1,7 @@
 import { streamText, convertToModelMessages, type UIMessage } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { auth } from '@/lib/auth';
+import { LIMITS, rateLimit, tooManyRequests } from '@/lib/rate-limit';
 
 export const maxDuration = 30;
 
@@ -12,6 +13,11 @@ export async function POST(req: Request) {
     const session = await auth();
     if (!session?.user) {
         return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const limited = await rateLimit(`chat:user:${session.user.id}`, LIMITS.chatPerUser.limit, LIMITS.chatPerUser.window);
+    if (!limited.ok) {
+        return tooManyRequests(limited, 'Llegaste al límite de preguntas por hora. Intenta más tarde.');
     }
 
     let messages: UIMessage[];

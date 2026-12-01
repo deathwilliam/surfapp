@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema, type RegisterInput } from '@/lib/validations/auth';
-import { UserType } from '@prisma/client';
+import { UserType } from '@/lib/enums';
 import { Button } from '@/components/ui/button';
 import {
     Form,
@@ -65,12 +65,6 @@ export default function RegisterPage() {
             if (signInResult?.error) {
                 router.push('/login?registered=true');
             } else {
-                try {
-                    await fetch('/api/auth/set-role-cookie', { method: 'POST', credentials: 'include' });
-                } catch (e) {
-                    console.error('Failed to set role cookie', e);
-                }
-
                 router.push(
                     data.userType === UserType.instructor
                         ? '/dashboard/instructor'

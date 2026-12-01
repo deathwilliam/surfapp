@@ -45,14 +45,12 @@ function LoginForm() {
             });
 
             if (result?.error) {
-                setError('Credenciales inválidas');
+                setError(
+                    result.error === 'RateLimited'
+                        ? 'Demasiados intentos. Espera unos minutos e intenta de nuevo.'
+                        : 'Credenciales inválidas'
+                );
                 return;
-            }
-
-            try {
-                await fetch('/api/auth/set-role-cookie', { method: 'POST', credentials: 'include' });
-            } catch (e) {
-                console.error('Failed to set role cookie', e);
             }
 
             const response = await fetch('/api/auth/session');

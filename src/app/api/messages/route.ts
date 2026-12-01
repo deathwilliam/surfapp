@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { LIMITS, rateLimit, tooManyRequests } from '@/lib/rate-limit';
+
+const MAX_MESSAGE_LENGTH = 2000;
 
 export async function GET(request: Request) {
     const session = await auth();
@@ -72,6 +75,15 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const limited = await rateLimit(
+        `messages:user:${session.user.id}`,
+        LIMITS.messagesPerUser.limit,
+        LIMITS.messagesPerUser.window
+    );
+    if (!limited.ok) {
+        return tooManyRequests(limited, 'Estás enviando mensajes demasiado rápido.');
+    }
+
     try {
         const body = await request.json();
         const { bookingId, messageText } = body;
@@ -79,6 +91,13 @@ export async function POST(request: Request) {
         if (!bookingId || !messageText) {
             return NextResponse.json(
                 { error: 'Missing required fields' },
+                { status: 400 }
+            );
+        }
+
+        if (typeof messageText !== 'string' || messageText.length > MAX_MESSAGE_LENGTH) {
+            return NextResponse.json(
+                { error: `El mensaje no puede superar ${MAX_MESSAGE_LENGTH} caracteres` },
                 { status: 400 }
             );
         }
