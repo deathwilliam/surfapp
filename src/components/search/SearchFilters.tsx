@@ -116,8 +116,10 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
                     </div>
                 </div>
 
-                {/* Level Filter */}
-                <div className="space-y-2">
+                {/* Level Filter: hidden until instructors have a structured `levels`
+                    field. `specialties` is free text ("Principiantes", "Longboard"),
+                    so filtering it by StudentLevel never matches anyone. */}
+                <div className="hidden space-y-2">
                     <Label className="flex items-center gap-2 text-sm font-medium">
                         <TrendingUp className="h-4 w-4 text-cyan-600" />
                         Nivel

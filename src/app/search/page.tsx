@@ -20,8 +20,9 @@ async function getInstructors(searchParams: {
 }) {
     const { locationId, minPrice, maxPrice, level } = searchParams;
 
-    // Build where clause for InstructorProfile
-    const where: any = {};
+    // Build where clause for InstructorProfile.
+    // Only admin-verified instructors are listed (and bookable).
+    const where: any = { isVerified: true, user: { deletedAt: null } };
 
     if (locationId && locationId !== 'all') {
         where.availability = {
@@ -39,7 +40,7 @@ async function getInstructors(searchParams: {
 
     if (level && level !== 'all') {
         where.specialties = {
-            has: level,
+            array_contains: [level],
         };
     }
 

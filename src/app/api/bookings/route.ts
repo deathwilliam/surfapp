@@ -30,13 +30,20 @@ export async function POST(req: Request) {
         // Never trust an instructorId sent by the client (price/assignment spoofing).
         const availability = await prisma.instructorAvailability.findUnique({
             where: { id: availabilityId },
-            include: { instructor: { select: { id: true, userId: true, hourlyRate: true } } },
+            include: { instructor: { select: { id: true, userId: true, hourlyRate: true, isVerified: true } } },
         });
 
         if (!availability) {
             return NextResponse.json(
                 { error: 'Horario no encontrado' },
                 { status: 404 }
+            );
+        }
+
+        if (!availability.instructor.isVerified) {
+            return NextResponse.json(
+                { error: 'Este instructor aún no está verificado' },
+                { status: 400 }
             );
         }
 

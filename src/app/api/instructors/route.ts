@@ -10,37 +10,29 @@ export async function GET(request: NextRequest) {
         const maxPrice = searchParams.get('maxPrice');
         const level = searchParams.get('level');
 
-        // Build filter conditions
-        const where: any = {
-            userType: UserType.instructor,
-            instructorProfile: {
-                isNot: null,
-            },
-        };
+        // Filters apply to the 1-1 instructorProfile relation through `is`.
+        // Only admin-verified instructors are public.
+        const profileWhere: any = { isVerified: true };
 
-        // Filter by location if provided
         if (locationId) {
-            where.instructorProfile.locations = {
-                some: {
-                    id: locationId,
-                },
-            };
+            profileWhere.availability = { some: { locationId } };
         }
 
-        // Filter by price range
         if (minPrice || maxPrice) {
-            where.instructorProfile.hourlyRate = {};
-            if (minPrice) where.instructorProfile.hourlyRate.gte = parseFloat(minPrice);
-            if (maxPrice) where.instructorProfile.hourlyRate.lte = parseFloat(maxPrice);
+            profileWhere.hourlyRate = {};
+            if (minPrice) profileWhere.hourlyRate.gte = parseFloat(minPrice);
+            if (maxPrice) profileWhere.hourlyRate.lte = parseFloat(maxPrice);
         }
 
-        // Filter by level (specialties)
-        // Note: This is a simple text match for now, ideally should use array contains
         if (level) {
-            where.instructorProfile.specialties = {
-                has: level,
-            };
+            profileWhere.specialties = { array_contains: [level] }; // Json column: `has` is invalid
         }
+
+        const where = {
+            userType: UserType.instructor,
+            deletedAt: null,
+            instructorProfile: { is: profileWhere },
+        };
 
         const instructors = await prisma.user.findMany({
             where,
