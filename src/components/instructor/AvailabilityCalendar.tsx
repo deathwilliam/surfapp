@@ -6,9 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { format, isSameDay } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
 import { CalendarDays, Clock, CalendarCheck } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { hasSlotStarted, slotWallClock, todayInSV } from '@/lib/dates';
 
 interface TimeSlot {
     id: string;
@@ -29,33 +29,31 @@ export function AvailabilityCalendar({
     slots,
     onSelectSlot,
 }: AvailabilityCalendarProps) {
-    const [date, setDate] = useState<Date | undefined>(() => {
-        if (slots && slots.length > 0) {
-            return new Date(slots[0].date);
-        }
-        return new Date();
-    });
+    // slot.date is a DATE column wrapped as UTC midnight. `new Date(slot.date)`
+    // in a UTC-6 browser lands on the previous day, so the calendar showed every
+    // slot one day early and students booked the day after the one they picked.
+    // The day picker works in local time: compare through slotWallClock().
+    const bookableSlots = slots.filter(
+        (slot) =>
+            slot.isAvailable &&
+            slot.currentBookings < slot.maxStudents &&
+            !hasSlotStarted(slot.date, slot.startTime)
+    );
+
+    const [date, setDate] = useState<Date | undefined>(() =>
+        bookableSlots.length > 0 ? slotWallClock(bookableSlots[0].date) : slotWallClock(todayInSV())
+    );
     const { t, language } = useLanguage();
     const dateLocale = language === 'es' ? es : enUS;
+    const firstBookableDay = slotWallClock(todayInSV());
 
     // Filter slots for the selected date
-    const dailySlots = slots
-        .filter(
-            (slot) =>
-                date &&
-                isSameDay(new Date(slot.date), date) &&
-                slot.isAvailable &&
-                slot.currentBookings < slot.maxStudents
-        )
+    const dailySlots = bookableSlots
+        .filter((slot) => date && isSameDay(slotWallClock(slot.date), date))
         .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
 
     // Get days with available slots for highlighting
-    const availableDays = slots
-        .filter((slot) =>
-            slot.isAvailable &&
-            slot.currentBookings < slot.maxStudents
-        )
-        .map((slot) => new Date(slot.date));
+    const availableDays = bookableSlots.map((slot) => slotWallClock(slot.date));
 
     return (
         <div className="space-y-6">
@@ -72,7 +70,7 @@ export function AvailabilityCalendar({
                         selected={date}
                         onSelect={setDate}
                         locale={dateLocale}
-                        disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                        disabled={(day) => day < firstBookableDay}
                         modifiers={{
                             available: availableDays,
                         }}

@@ -10,7 +10,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
+import { slotWallClock } from '@/lib/dates';
 import { es, enUS } from 'date-fns/locale';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -117,7 +118,8 @@ export function BookingModal({
                                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{t('dateLabel')}</p>
                                 <p className="font-semibold text-gray-900 capitalize">
                                     {format(
-                                        typeof slot.date === 'string' ? parseISO(slot.date) : slot.date,
+                                        // DATE column: UTC wrapper of the SV calendar day.
+                                        slotWallClock(slot.date),
                                         language === 'es' ? "EEEE d 'de' MMMM" : "EEEE, MMMM d",
                                         { locale: dateLocale }
                                     )}

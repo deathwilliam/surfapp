@@ -13,6 +13,20 @@ export function isPastSlot(date: Date, now: Date = new Date()): boolean {
     return date.toISOString().slice(0, 10) < todayInSV(now).toISOString().slice(0, 10);
 }
 
+/** True once the slot's start (DATE + TIME columns, Salvadoran wall clock)
+ * is at or before the current time in El Salvador. Accepts the strings a
+ * client component may receive as well as Dates. */
+export function hasSlotStarted(date: Date | string, startTime: Date | string, now: Date = new Date()): boolean {
+    const slotStart = `${new Date(date).toISOString().slice(0, 10)}T${new Date(startTime).toISOString().slice(11, 16)}`;
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: SV_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)!.value;
+    const nowInSV = `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+    return slotStart <= nowInSV;
+}
+
 /** DATE/TIME columns store local calendar values, not instants. Prisma wraps
  * them in UTC Dates; formatting those wrappers in SV would subtract six hours
  * a second time. UTC here preserves the original Salvadoran date and clock. */
