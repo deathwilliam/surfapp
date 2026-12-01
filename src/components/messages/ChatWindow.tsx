@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { toast } from 'sonner';
 import { useSession } from 'next-auth/react';
 import { useVisibilityPolling } from '@/hooks/useVisibilityPolling';
 import { Button } from '@/components/ui/button';
@@ -103,12 +104,12 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
             } else {
                 const error = await res.json();
                 console.error('Error sending message:', error);
-                alert('Error al enviar mensaje: ' + (error.error || 'Error desconocido'));
+                toast.error(error.error || 'Error al enviar mensaje');
                 setNewMessage(messageToSend); // Restore message on error
             }
         } catch (error) {
             console.error('Error sending message:', error);
-            alert('Error al enviar mensaje. Por favor intenta de nuevo.');
+            toast.error('Error al enviar mensaje. Por favor intenta de nuevo.');
             setNewMessage(messageToSend); // Restore message on error
         } finally {
             setIsLoading(false);
@@ -181,6 +182,7 @@ export function ChatWindow({ bookingId, otherUserName }: ChatWindowProps) {
                     />
                     <Button
                         size="icon"
+                        aria-label="Enviar mensaje"
                         onClick={handleSendMessage}
                         disabled={isLoading || !newMessage.trim()}
                     >

@@ -70,13 +70,16 @@ export default function AdminInstructorsPage() {
                 body: JSON.stringify({ verified }),
             });
 
-            if (!response.ok) throw new Error('Error al actualizar estado');
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error || 'Error al actualizar estado');
+            }
 
             toast.success(verified ? 'Instructor verificado' : 'Verificación rechazada');
             fetchInstructors();
             router.refresh();
         } catch (error) {
-            toast.error('Error al procesar la solicitud');
+            toast.error(error instanceof Error ? error.message : 'Error al procesar la solicitud');
         } finally {
             setProcessingId(null);
         }

@@ -260,6 +260,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    aria-label="Eliminar horario"
                                                     className="h-8 w-8 text-destructive hover:text-destructive/90"
                                                     onClick={() => handleDeleteSlot(slot.id)}
                                                 >

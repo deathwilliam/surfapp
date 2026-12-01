@@ -1,28 +1,20 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
+import { hideMessagesFor } from '@/lib/messages';
 
-export async function DELETE(request: Request) {
+// Hides all of the current user's conversations for that user only. It used
+// to hard-delete every message they had sent or received, for both sides.
+export async function DELETE() {
     const session = await auth();
     if (!session?.user?.id) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = session.user.id;
 
     try {
-        // console.log(`[CLEAR ALL] User: ${session.user.id} requesting clear all.`);
-
-        // Delete all messages where the user is sender or receiver
-        const deleted = await prisma.message.deleteMany({
-            where: {
-                OR: [
-                    { senderId: session.user.id },
-                    { receiverId: session.user.id },
-                ],
-            },
-        });
-        console.log(`[CLEAR ALL] Deleted count: ${deleted.count}`);
-
-        return NextResponse.json({ success: true, count: deleted.count });
+        const count = await prisma.$transaction((tx) => hideMessagesFor(tx, userId));
+        return NextResponse.json({ success: true, count });
     } catch (error) {
         console.error('Error clearing all messages:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

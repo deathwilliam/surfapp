@@ -77,7 +77,9 @@ export function ReviewModal({ bookingId, instructorName, children }: ReviewModal
                                 key={star}
                                 type="button"
                                 onClick={() => setRating(star)}
-                                className="focus:outline-none"
+                                aria-label={`${star} de 5 estrellas`}
+                                aria-pressed={star <= rating}
+                                className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                                 <Star
                                     className={`h-8 w-8 ${star <= rating

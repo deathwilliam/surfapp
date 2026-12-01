@@ -2,12 +2,12 @@ import { auth } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { z } from 'zod';
-import { BookingStatus } from '@prisma/client';
+import { BookingStatus, Prisma } from '@prisma/client';
 
 const reviewSchema = z.object({
     bookingId: z.string().uuid(),
-    rating: z.number().min(1).max(5),
-    comment: z.string().optional(),
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().trim().max(2000).optional(),
 });
 
 export async function POST(request: Request) {
@@ -69,15 +69,18 @@ export async function POST(request: Request) {
                 },
             });
 
-            // 2. Recalculate Instructor Stats
-            const instructorReviews = await tx.review.findMany({
+            // 2. Recalculate Instructor Stats. Lock the profile row first so two
+            // concurrent reviews for the same instructor serialize here and the
+            // second one sees the first (otherwise one average overwrites the other).
+            await tx.$queryRaw`SELECT id FROM instructor_profiles WHERE id = ${booking.instructorId}::uuid FOR UPDATE`;
+            const stats = await tx.review.aggregate({
                 where: { instructorId: booking.instructorId },
-                select: { rating: true },
+                _avg: { rating: true },
+                _count: { _all: true },
             });
 
-            const totalReviews = instructorReviews.length;
-            const sumRatings = instructorReviews.reduce((acc, curr) => acc + curr.rating, 0);
-            const averageRating = totalReviews > 0 ? sumRatings / totalReviews : 0;
+            const totalReviews = stats._count._all;
+            const averageRating = stats._avg.rating ?? 0;
 
             // 3. Update Instructor Profile
             await tx.instructorProfile.update({
@@ -93,6 +96,10 @@ export async function POST(request: Request) {
 
         return NextResponse.json(result);
     } catch (error) {
+        // Two concurrent submissions for the same booking: unique bookingId.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+            return NextResponse.json({ error: 'Ya has calificado esta reserva' }, { status: 409 });
+        }
         console.error('Error creating review:', error);
         return NextResponse.json({ error: 'Error interno' }, { status: 500 });
     }

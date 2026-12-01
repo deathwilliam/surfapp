@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -15,18 +16,25 @@ export async function PATCH(
 
         const { id } = await params;
 
-        const notification = await prisma.notification.update({
-            where: {
-                id,
-                userId: session.user.id, // Ensure user owns the notification
-            },
+        if (!z.string().uuid().safeParse(id).success) {
+            return NextResponse.json({ error: 'ID inválido' }, { status: 400 });
+        }
+
+        // updateMany scoped to the owner: a missing or foreign id is a 404,
+        // not a Prisma P2025 surfacing as 500.
+        const updated = await prisma.notification.updateMany({
+            where: { id, userId: session.user.id },
             data: {
                 isRead: true,
                 readAt: new Date(),
             },
         });
 
-        return NextResponse.json(notification);
+        if (updated.count === 0) {
+            return NextResponse.json({ error: 'Notificación no encontrada' }, { status: 404 });
+        }
+
+        return NextResponse.json({ id, isRead: true });
     } catch (error) {
         console.error('Mark notification as read error:', error);
         return NextResponse.json(

@@ -69,7 +69,10 @@ beforeEach(async () => {
     vi.setSystemTime(new Date('2026-12-01T00:01:00Z')); // Nov 30, 18:01 in El Salvador
     vi.stubEnv('RESEND_API_KEY', '');
     vi.stubEnv('SEED_KEY', '');
+    await prisma.rateLimit.deleteMany();
     await prisma.notification.deleteMany();
+    await prisma.message.deleteMany();
+    await prisma.review.deleteMany();
     await prisma.booking.deleteMany();
     await prisma.instructorAvailability.deleteMany();
     await prisma.instructorProfile.deleteMany();

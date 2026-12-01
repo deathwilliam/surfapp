@@ -5,6 +5,46 @@ import prisma from '@/lib/prisma';
 import { LocationFormData } from '@/components/admin/LocationForm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { Prisma } from '@prisma/client';
+import { z } from 'zod';
+
+// Server actions are public HTTP endpoints: re-validate here, the form's
+// client-side checks can be bypassed.
+const locationSchema = z.object({
+    name: z.string().trim().min(1).max(255),
+    address: z.string().trim().min(1).max(1000),
+    city: z.string().trim().min(1).max(100),
+    state: z.string().trim().max(100).optional().nullable(),
+    country: z.string().trim().min(1).max(100),
+    latitude: z.coerce.number().finite().min(-90).max(90),
+    longitude: z.coerce.number().finite().min(-180).max(180),
+    description: z.string().trim().max(5000).optional().nullable(),
+    imageUrl: z
+        .union([z.literal(''), z.string().trim().url().refine((u) => u.startsWith('https://'), 'La imagen debe ser https://')])
+        .optional()
+        .nullable(),
+    isActive: z.boolean(),
+});
+
+function parseLocation(data: LocationFormData) {
+    const parsed = locationSchema.safeParse(data);
+    if (!parsed.success) {
+        throw new Error(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+    }
+    const v = parsed.data;
+    return {
+        name: v.name,
+        address: v.address,
+        city: v.city,
+        state: v.state || null,
+        country: v.country,
+        latitude: v.latitude,
+        longitude: v.longitude,
+        description: v.description || null,
+        imageUrl: v.imageUrl || null,
+        isActive: v.isActive,
+    };
+}
 
 export async function createLocation(data: LocationFormData) {
     const session = await auth();
@@ -12,20 +52,7 @@ export async function createLocation(data: LocationFormData) {
         throw new Error('Unauthorized');
     }
 
-    await prisma.location.create({
-        data: {
-            name: data.name,
-            address: data.address,
-            city: data.city,
-            state: data.state,
-            country: data.country,
-            latitude: parseFloat(data.latitude),
-            longitude: parseFloat(data.longitude),
-            description: data.description,
-            imageUrl: data.imageUrl,
-            isActive: data.isActive,
-        },
-    });
+    await prisma.location.create({ data: parseLocation(data) });
 
     revalidatePath('/dashboard/admin/locations');
     redirect('/dashboard/admin/locations');
@@ -37,21 +64,16 @@ export async function updateLocation(id: string, data: LocationFormData) {
         throw new Error('Unauthorized');
     }
 
-    await prisma.location.update({
-        where: { id },
-        data: {
-            name: data.name,
-            address: data.address,
-            city: data.city,
-            state: data.state,
-            country: data.country,
-            latitude: parseFloat(data.latitude),
-            longitude: parseFloat(data.longitude),
-            description: data.description,
-            imageUrl: data.imageUrl,
-            isActive: data.isActive,
-        },
-    });
+    const values = parseLocation(data);
+    try {
+        await prisma.location.update({ where: { id }, data: values });
+    } catch (error) {
+        // Deleted by another admin meanwhile.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new Error('La ubicación ya no existe');
+        }
+        throw error;
+    }
 
     revalidatePath('/dashboard/admin/locations');
     revalidatePath(`/dashboard/admin/locations/${id}`);

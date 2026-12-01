@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -43,7 +44,7 @@ export function ConversationList({ conversations: initialConversations }: Conver
         e.preventDefault();
         e.stopPropagation();
 
-        if (!confirm('¿Estás seguro de que deseas eliminar este historial de chat? Esta acción no se puede deshacer.')) {
+        if (!confirm('¿Ocultar esta conversación? Dejarás de verla tú; la otra persona la conserva.')) {
             return;
         }
 
@@ -60,22 +61,17 @@ export function ConversationList({ conversations: initialConversations }: Conver
             } else {
                 // Revert if failed
                 setConversations(initialConversations); // or granular revert
-                alert('Error al eliminar los mensajes');
+                toast.error('No se pudo ocultar la conversación');
             }
         } catch (error) {
             console.error(error);
             setConversations(initialConversations);
-            alert('Error al procesar la solicitud');
+            toast.error('Error al procesar la solicitud');
         }
     };
 
     const handleDeleteAll = async () => {
-        if (!confirm('⚠️ ¡ATENCIÓN! ¿Estás seguro de que quieres eliminar TODAS tus conversaciones? \n\nEsta acción borrará todo tu historial de mensajes permanentemente y no se puede deshacer.')) {
-            return;
-        }
-
-        // Double confirmation for safety
-        if (!confirm('¿Realmente estás seguro? Se borrará TODO.')) {
+        if (!confirm('¿Ocultar TODAS tus conversaciones? Dejarás de verlas tú; las otras personas las conservan.')) {
             return;
         }
 
@@ -91,12 +87,12 @@ export function ConversationList({ conversations: initialConversations }: Conver
                 router.refresh();
             } else {
                 setConversations(initialConversations);
-                alert('Error al eliminar los mensajes');
+                toast.error('No se pudo ocultar la conversación');
             }
         } catch (error) {
             console.error(error);
             setConversations(initialConversations);
-            alert('Error al procesar la solicitud');
+            toast.error('Error al procesar la solicitud');
         }
     };
 
@@ -171,7 +167,8 @@ export function ConversationList({ conversations: initialConversations }: Conver
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            aria-label="Ocultar conversación"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                             onClick={(e) => handleDelete(e, conversation.id)}
                             title="Eliminar historial"
                         >
