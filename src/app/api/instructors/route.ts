@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { UserType, StudentLevel } from '@prisma/client';
+import { isStudentLevel } from '@/lib/student-levels';
+import { UserType, type Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
     try {
@@ -12,20 +13,21 @@ export async function GET(request: NextRequest) {
 
         // Filters apply to the 1-1 instructorProfile relation through `is`.
         // Only admin-verified instructors are public.
-        const profileWhere: any = { isVerified: true };
+        const profileWhere: Prisma.InstructorProfileWhereInput = { isVerified: true };
 
         if (locationId) {
             profileWhere.availability = { some: { locationId } };
         }
 
         if (minPrice || maxPrice) {
-            profileWhere.hourlyRate = {};
-            if (minPrice) profileWhere.hourlyRate.gte = parseFloat(minPrice);
-            if (maxPrice) profileWhere.hourlyRate.lte = parseFloat(maxPrice);
+            profileWhere.hourlyRate = {
+                ...(minPrice && { gte: parseFloat(minPrice) }),
+                ...(maxPrice && { lte: parseFloat(maxPrice) }),
+            };
         }
 
-        if (level) {
-            profileWhere.specialties = { array_contains: [level] }; // Json column: `has` is invalid
+        if (level && isStudentLevel(level)) {
+            profileWhere.levels = { has: level };
         }
 
         const where = {
