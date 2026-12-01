@@ -4,11 +4,12 @@ import prisma from '@/lib/prisma';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Calendar, Users, DollarSign, TrendingUp, Clock, MapPin, MessageSquare } from 'lucide-react';
+import { Calendar, Users, DollarSign, Clock, MessageSquare } from 'lucide-react';
 import { isPastSlot, formatSlotDate, todayInSV } from '@/lib/dates';
 import { BookingStatus, UserType } from '@prisma/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { EarningsChart } from '@/components/dashboard/EarningsChart';
+import { T } from '@/components/ui/T';
 
 async function getInstructorStats(userId: string) {
     const instructorProfile = await prisma.instructorProfile.findUnique({
@@ -98,7 +99,7 @@ export default async function InstructorDashboard() {
     const stats = await getInstructorStats(session.user.id);
 
     if (!stats) {
-        return <div>Error cargando perfil de instructor</div>;
+        return <div><T k="instructorProfileLoadError" /></div>;
     }
 
     const { totalStudents, totalHours, totalEarnings, upcomingClasses, monthlyEarnings } = stats;
@@ -108,18 +109,18 @@ export default async function InstructorDashboard() {
             <div className="mb-8 flex items-center justify-between">
                 <div>
                     <h1 className="font-heading text-3xl font-bold text-primary">
-                        Panel de Instructor
+                        <T k="instructorDashboardTitle" />
                     </h1>
                     <p className="text-muted-foreground">
-                        Resumen de tu actividad y ganancias
+                        <T k="instructorDashboardSubtitle" />
                     </p>
                 </div>
                 <div className="flex gap-2">
                     <Link href="/profile/instructor">
-                        <Button variant="outline">Mi Perfil</Button>
+                        <Button variant="outline"><T k="profile" /></Button>
                     </Link>
                     <Link href="/bookings/instructor">
-                        <Button>Gestionar Clases</Button>
+                        <Button><T k="instructorManageClasses" /></Button>
                     </Link>
                 </div>
             </div>
@@ -128,49 +129,49 @@ export default async function InstructorDashboard() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Ingresos Totales</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="instructorTotalEarnings" /></CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">${totalEarnings}</div>
                         <p className="text-xs text-muted-foreground">
-                            +20.1% desde el mes pasado
+                            <T k="instructorEarningsTrend" />
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Estudiantes</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="instructorStudentsStat" /></CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalStudents}</div>
                         <p className="text-xs text-muted-foreground">
-                            Estudiantes únicos enseñados
+                            <T k="instructorUniqueStudents" />
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Horas Enseñadas</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="instructorHoursTaught" /></CardTitle>
                         <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{totalHours}</div>
                         <p className="text-xs text-muted-foreground">
-                            Horas totales en el agua
+                            <T k="instructorTotalWaterHours" />
                         </p>
                     </CardContent>
                 </Card>
                 <Card className="border-blue-100 bg-gradient-to-br from-white to-blue-50/50 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Clases Activas</CardTitle>
+                        <CardTitle className="text-sm font-medium"><T k="instructorActiveClasses" /></CardTitle>
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{upcomingClasses.length}</div>
                         <p className="text-xs text-muted-foreground">
-                            Reservas próximas confirmadas
+                            <T k="instructorConfirmedUpcoming" />
                         </p>
                     </CardContent>
                 </Card>
@@ -180,7 +181,7 @@ export default async function InstructorDashboard() {
                 {/* Chart */}
                 <Card className="col-span-4 border-blue-100 shadow-sm">
                     <CardHeader>
-                        <CardTitle>Resumen de Ingresos</CardTitle>
+                        <CardTitle><T k="instructorEarningsOverview" /></CardTitle>
                     </CardHeader>
                     <CardContent className="pl-2">
                         <EarningsChart data={monthlyEarnings} />
@@ -190,7 +191,7 @@ export default async function InstructorDashboard() {
                 {/* Recent Activity / Upcoming Classes */}
                 <Card className="col-span-3 border-blue-100 shadow-sm">
                     <CardHeader>
-                        <CardTitle>Próximas Clases</CardTitle>
+                        <CardTitle><T k="upcomingClasses" /></CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-8">
@@ -230,7 +231,7 @@ export default async function InstructorDashboard() {
                                 ))
                             ) : (
                                 <div className="text-center text-sm text-muted-foreground">
-                                    No hay clases próximas
+                                    <T k="instructorNoUpcomingClasses" />
                                 </div>
                             )}
                         </div>

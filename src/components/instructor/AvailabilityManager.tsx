@@ -7,8 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { format, startOfDay } from 'date-fns';
 import { formatSlotTime } from '@/lib/dates';
-import { es } from 'date-fns/locale';
+import { enUS, es } from 'date-fns/locale';
 import { Loader2, Trash2, Plus } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import {
     Select,
     SelectContent,
@@ -38,6 +39,7 @@ interface AvailabilityManagerProps {
 }
 
 export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
+    const { t, language } = useLanguage();
     const [date, setDate] = useState<Date | undefined>(new Date());
     const [slots, setSlots] = useState<TimeSlot[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -68,12 +70,12 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                 `/api/instructor/availability?start=${start}&end=${end}`
             );
 
-            if (!response.ok) throw new Error('Error al cargar horarios');
+            if (!response.ok) throw new Error(t('availabilityLoadError'));
 
             const data = await response.json();
             setSlots(data);
         } catch (error) {
-            toast.error('Error al cargar disponibilidad');
+            toast.error(t('availabilityLoadError'));
             console.error(error);
         } finally {
             setIsLoading(false);
@@ -86,9 +88,8 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
 
         try {
             const [hours, minutes] = startHour.split(':').map(Number);
-            const endTime = new Date();
-            endTime.setHours(hours, minutes + parseInt(duration), 0, 0);
-            const endHourStr = format(endTime, 'HH:mm');
+            const totalMinutes = hours * 60 + minutes + parseInt(duration, 10);
+            const endHourStr = `${String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
 
             const response = await fetch('/api/instructor/availability', {
                 method: 'POST',
@@ -107,13 +108,13 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
 
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                throw new Error(data?.error || 'Error al guardar horario');
+                throw new Error(data?.error || t('availabilitySaveError'));
             }
 
-            toast.success('Horario agregado');
+            toast.success(t('availabilityAdded'));
             fetchSlots(date);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al guardar horario');
+            toast.error(error instanceof Error ? error.message : t('availabilitySaveError'));
         } finally {
             setIsSaving(false);
         }
@@ -127,13 +128,13 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || 'Error al eliminar');
+                throw new Error(data.error || t('availabilityDeleteError'));
             }
 
-            toast.success('Horario eliminado');
+            toast.success(t('availabilityDeleted'));
             if (date) fetchSlots(date);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al eliminar');
+            toast.error(error instanceof Error ? error.message : t('availabilityDeleteError'));
         }
     }
 
@@ -153,6 +154,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                         mode="single"
                         selected={date}
                         onSelect={setDate}
+                        locale={language === 'es' ? es : enUS}
                         className="rounded-md border"
                         disabled={(date) => date < startOfDay(new Date())}
                     />
@@ -163,13 +165,17 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                 <Card className="border-blue-100 shadow-sm">
                     <CardHeader>
                         <CardTitle>
-                            {date ? format(date, "d 'de' MMMM, yyyy", { locale: es }) : 'Selecciona una fecha'}
+                            {date
+                                ? format(date, language === 'es' ? "d 'de' MMMM, yyyy" : 'MMMM d, yyyy', {
+                                    locale: language === 'es' ? es : enUS,
+                                })
+                                : t('selectDate')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="flex flex-wrap items-end gap-4 rounded-lg border border-blue-100 bg-blue-50/30 p-4">
                             <div className="space-y-2">
-                                <label className="text-sm font-medium">Ubicación</label>
+                                <label className="text-sm font-medium">{t('availabilityLocationLabel')}</label>
                                 <Select value={locationId} onValueChange={setLocationId}>
                                     <SelectTrigger className="w-[160px]">
                                         <SelectValue />
@@ -185,7 +191,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-medium">Hora Inicio</label>
+                                <label className="text-sm font-medium">{t('availabilityStartTimeLabel')}</label>
                                 <Select value={startHour} onValueChange={setStartHour}>
                                     <SelectTrigger className="w-[120px]">
                                         <SelectValue />
@@ -201,15 +207,15 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-medium">Duración</label>
+                                <label className="text-sm font-medium">{t('availabilityDurationLabel')}</label>
                                 <Select value={duration} onValueChange={setDuration}>
                                     <SelectTrigger className="w-[120px]">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="60">1 Hora</SelectItem>
-                                        <SelectItem value="90">1.5 Horas</SelectItem>
-                                        <SelectItem value="120">2 Horas</SelectItem>
+                                        <SelectItem value="60">{t('duration1Hour')}</SelectItem>
+                                        <SelectItem value="90">{t('duration15Hours')}</SelectItem>
+                                        <SelectItem value="120">{t('duration2Hours')}</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -220,19 +226,19 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                 ) : (
                                     <Plus className="mr-2 h-4 w-4" />
                                 )}
-                                Agregar Horario
+                                {t('availabilityAddSlot')}
                             </Button>
                         </div>
 
                         <div className="space-y-4">
-                            <h4 className="font-medium">Horarios Disponibles</h4>
+                            <h4 className="font-medium">{t('availabilityAvailableSlots')}</h4>
                             {isLoading ? (
                                 <div className="flex justify-center p-8">
                                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                                 </div>
                             ) : slots.length === 0 ? (
                                 <p className="text-center text-muted-foreground py-8">
-                                    No hay horarios configurados para este día.
+                                    {t('instructorAvailabilityEmpty')}
                                 </p>
                             ) : (
                                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -252,7 +258,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                 </span>
                                                 {!slot.isAvailable && (
                                                     <span className="text-xs text-primary font-medium">
-                                                        Reservado
+                                                        {t('availabilityBookedBadge')}
                                                     </span>
                                                 )}
                                             </div>
@@ -260,7 +266,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    aria-label="Eliminar horario"
+                                                    aria-label={t('availabilityDeleteAria')}
                                                     className="h-8 w-8 text-destructive hover:text-destructive/90"
                                                     onClick={() => handleDeleteSlot(slot.id)}
                                                 >

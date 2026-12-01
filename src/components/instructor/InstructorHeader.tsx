@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Star, ShieldCheck, Award } from 'lucide-react';
+import { T } from '@/components/ui/T';
 
 interface InstructorHeaderProps {
     instructor: {
@@ -48,7 +49,7 @@ export function InstructorHeader({ instructor }: InstructorHeaderProps) {
                             {instructor.isVerified && (
                                 <div className="flex items-center gap-1 rounded-full bg-cyan-500 px-3 py-1 text-xs font-medium text-white">
                                     <ShieldCheck className="h-3.5 w-3.5" />
-                                    Verificado
+                                    <T k="verified" />
                                 </div>
                             )}
                         </div>
@@ -62,7 +63,7 @@ export function InstructorHeader({ instructor }: InstructorHeaderProps) {
                                 <span className="font-bold text-foreground">
                                     {instructor.rating.toFixed(1)}
                                 </span>
-                                <span className="text-sm">({instructor.reviewCount} reseñas)</span>
+                                <span className="text-sm">({instructor.reviewCount} <T k="reviewsCountLabel" />)</span>
                             </div>
                         </div>
                     </div>

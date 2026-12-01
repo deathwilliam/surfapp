@@ -17,19 +17,28 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Save } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { StudentLevel } from '@prisma/client';
-import { STUDENT_LEVELS, STUDENT_LEVEL_LABELS } from '@/lib/student-levels';
+import { STUDENT_LEVELS } from '@/lib/student-levels';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
-const profileSchema = z.object({
-    bio: z.string().min(10, 'La biografía debe tener al menos 10 caracteres'),
-    experienceYears: z.number().min(0, 'Los años de experiencia no pueden ser negativos'),
-    hourlyRate: z.number().min(1, 'El precio por hora debe ser mayor a 0'),
-    specialties: z.string().min(1, 'Debes agregar al menos una especialidad'),
-    levels: z.array(z.enum(['beginner', 'intermediate', 'advanced'])).min(1, 'Selecciona al menos un nivel'),
-});
+const LEVEL_KEYS: Record<StudentLevel, string> = {
+    beginner: 'levelBeginner',
+    intermediate: 'levelIntermediate',
+    advanced: 'levelAdvanced',
+};
+
+function createProfileSchema(t: (key: string) => string) {
+    return z.object({
+        bio: z.string().min(10, t('profileBioMinError')),
+        experienceYears: z.number().min(0, t('profileExpMinError')),
+        hourlyRate: z.number().min(1, t('profileRateMinError')),
+        specialties: z.string().min(1, t('profileSpecialtiesMinError')),
+        levels: z.array(z.enum(['beginner', 'intermediate', 'advanced'])).min(1, t('profileLevelsMinError')),
+    });
+}
 
 type ProfileFormValues = {
     bio: string;
@@ -53,7 +62,9 @@ interface ProfileFormProps {
 
 export function ProfileForm({ initialData }: ProfileFormProps) {
     const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
+    const profileSchema = useMemo(() => createProfileSchema(t), [t]);
 
     const form = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
@@ -83,13 +94,13 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
             });
 
             if (!response.ok) {
-                throw new Error('Error al actualizar el perfil');
+                throw new Error(t('profileUpdateError'));
             }
 
-            toast.success('Perfil actualizado correctamente');
+            toast.success(t('profileUpdateSuccess'));
             router.refresh();
         } catch (error) {
-            toast.error('Hubo un error al guardar los cambios');
+            toast.error(t('profileUpdateError'));
             console.error(error);
         } finally {
             setIsLoading(false);
@@ -104,16 +115,16 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                     name="bio"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Biografía</FormLabel>
+                            <FormLabel>{t('profileBioLabel')}</FormLabel>
                             <FormControl>
                                 <Textarea
-                                    placeholder="Cuéntanos sobre tu experiencia y estilo de enseñanza..."
+                                    placeholder={t('profileBioPlaceholder')}
                                     className="resize-none"
                                     {...field}
                                 />
                             </FormControl>
                             <FormDescription>
-                                Esta descripción aparecerá en tu perfil público.
+                                {t('profileBioDesc')}
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -126,7 +137,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                         name="experienceYears"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Años de Experiencia</FormLabel>
+                                <FormLabel>{t('profileExpYearsLabel')}</FormLabel>
                                 <FormControl>
                                     <Input
                                         type="number"
@@ -144,7 +155,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                         name="hourlyRate"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Precio por Hora ($)</FormLabel>
+                                <FormLabel>{t('profileHourlyRateLabel')}</FormLabel>
                                 <FormControl>
                                     <Input
                                         type="number"
@@ -164,12 +175,12 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                     name="specialties"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Especialidades (separadas por coma)</FormLabel>
+                            <FormLabel>{t('profileSpecialtiesLabel')}</FormLabel>
                             <FormControl>
-                                <Input placeholder="Longboard, Shortboard, Principiantes..." {...field} />
+                                <Input placeholder={t('profileSpecialtiesPlaceholder')} {...field} />
                             </FormControl>
                             <FormDescription>
-                                Ej: Principiantes, Intermedios, Olas Grandes
+                                {t('profileSpecialtiesDesc')}
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -181,7 +192,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                     name="levels"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Niveles que enseñas</FormLabel>
+                            <FormLabel>{t('profileLevelsLabel')}</FormLabel>
                             <div className="flex flex-wrap gap-6">
                                 {STUDENT_LEVELS.map((level) => (
                                     <label key={level} className="flex items-center gap-2 text-sm">
@@ -195,12 +206,12 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                                                 )
                                             }
                                         />
-                                        {STUDENT_LEVEL_LABELS[level]}
+                                        {t(LEVEL_KEYS[level])}
                                     </label>
                                 ))}
                             </div>
                             <FormDescription>
-                                Los alumnos filtran la búsqueda por estos niveles.
+                                {t('profileLevelsDesc')}
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -209,7 +220,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
 
                 <Button type="submit" disabled={isLoading}>
                     <Save className="mr-2 h-4 w-4" />
-                    {isLoading ? 'Guardando...' : 'Guardar Cambios'}
+                    {isLoading ? t('saving') : t('saveChanges')}
                 </Button>
             </form>
         </Form>
