@@ -2,30 +2,30 @@
 
 import { LocationForm, LocationFormData } from '@/components/admin/LocationForm';
 import { updateLocation } from '../actions';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { Location } from '@prisma/client';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface EditLocationClientProps {
     location: Location;
 }
 
 export default function EditLocationClient({ location }: EditLocationClientProps) {
-    const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = async (data: LocationFormData) => {
         try {
             setIsLoading(true);
             await updateLocation(location.id, data);
-            toast.success('Ubicación actualizada exitosamente');
+            toast.success(t('adminLocationUpdated'));
         } catch (error) {
             console.error(error);
-            toast.error('Error al actualizar la ubicación');
+            toast.error(t('adminLocationUpdateError'));
         } finally {
             setIsLoading(false);
         }
@@ -40,9 +40,9 @@ export default function EditLocationClient({ location }: EditLocationClientProps
                     </Button>
                 </Link>
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Editar Ubicación</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">{t('adminEditLocation')}</h1>
                     <p className="text-muted-foreground">
-                        Modifica los detalles de la ubicación.
+                        {t('adminEditLocationSubtitle')}
                     </p>
                 </div>
             </div>

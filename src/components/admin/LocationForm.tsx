@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -18,25 +19,28 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Location } from '@prisma/client';
 import { Loader2, Save, Plus } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
-const locationSchema = z.object({
-    name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-    address: z.string().min(5, 'La dirección debe tener al menos 5 caracteres'),
-    city: z.string().min(2, 'La ciudad debe tener al menos 2 caracteres'),
-    state: z.string().optional(),
-    country: z.string().min(2, 'El país debe tener al menos 2 caracteres'),
-    latitude: z.string().refine((val) => !isNaN(parseFloat(val)), {
-        message: "Latitud inválida",
-    }),
-    longitude: z.string().refine((val) => !isNaN(parseFloat(val)), {
-        message: "Longitud inválida",
-    }),
-    description: z.string().optional(),
-    imageUrl: z.string().url('URL de imagen inválida').optional().or(z.literal('')),
-    isActive: z.boolean(),
-});
+function createLocationSchema(t: (key: string) => string) {
+    return z.object({
+        name: z.string().min(2, t('locNameMinError')),
+        address: z.string().min(5, t('locAddressMinError')),
+        city: z.string().min(2, t('locCityMinError')),
+        state: z.string().optional(),
+        country: z.string().min(2, t('locCountryMinError')),
+        latitude: z.string().refine((val) => !isNaN(parseFloat(val)), {
+            message: t('locLatInvalidError'),
+        }),
+        longitude: z.string().refine((val) => !isNaN(parseFloat(val)), {
+            message: t('locLngInvalidError'),
+        }),
+        description: z.string().optional(),
+        imageUrl: z.string().url(t('locImageInvalidError')).optional().or(z.literal('')),
+        isActive: z.boolean(),
+    });
+}
 
-export type LocationFormData = z.infer<typeof locationSchema>;
+export type LocationFormData = z.infer<ReturnType<typeof createLocationSchema>>;
 
 interface LocationFormProps {
     initialData?: Location | null;
@@ -45,6 +49,9 @@ interface LocationFormProps {
 }
 
 export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormProps) {
+    const { t } = useLanguage();
+    const locationSchema = useMemo(() => createLocationSchema(t), [t]);
+
     const form = useForm<LocationFormData>({
         resolver: zodResolver(locationSchema),
         defaultValues: {
@@ -70,9 +77,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Nombre</FormLabel>
+                                <FormLabel>{t('adminTableName')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: El Tunco" {...field} />
+                                    <Input placeholder={t('locNamePlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -83,9 +90,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="city"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Ciudad</FormLabel>
+                                <FormLabel>{t('adminTableCity')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: La Libertad" {...field} />
+                                    <Input placeholder={t('locCityPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -96,9 +103,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="state"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Estado/Provincia (Opcional)</FormLabel>
+                                <FormLabel>{t('locStateLabel')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: La Libertad" {...field} />
+                                    <Input placeholder={t('locStatePlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -109,9 +116,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="country"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>País</FormLabel>
+                                <FormLabel>{t('adminTableCountry')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: El Salvador" {...field} />
+                                    <Input placeholder={t('locCountryPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -122,9 +129,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="address"
                         render={({ field }) => (
                             <FormItem className="md:col-span-2">
-                                <FormLabel>Dirección Completa</FormLabel>
+                                <FormLabel>{t('locAddressLabel')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Dirección exacta..." {...field} />
+                                    <Input placeholder={t('locAddressPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -135,9 +142,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="latitude"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Latitud</FormLabel>
+                                <FormLabel>{t('locLatLabel')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: 13.4939" {...field} />
+                                    <Input placeholder={t('locLatPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -148,9 +155,9 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="longitude"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Longitud</FormLabel>
+                                <FormLabel>{t('locLngLabel')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Ej: -89.3847" {...field} />
+                                    <Input placeholder={t('locLngPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -161,7 +168,7 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="imageUrl"
                         render={({ field }) => (
                             <FormItem className="md:col-span-2">
-                                <FormLabel>URL de Imagen (Opcional)</FormLabel>
+                                <FormLabel>{t('locImageLabel')}</FormLabel>
                                 <FormControl>
                                     <Input placeholder="https://..." {...field} />
                                 </FormControl>
@@ -174,10 +181,10 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                         name="description"
                         render={({ field }) => (
                             <FormItem className="md:col-span-2">
-                                <FormLabel>Descripción (Opcional)</FormLabel>
+                                <FormLabel>{t('locDescLabel')}</FormLabel>
                                 <FormControl>
                                     <Textarea
-                                        placeholder="Descripción del lugar..."
+                                        placeholder={t('locDescPlaceholder')}
                                         className="resize-none"
                                         {...field}
                                     />
@@ -199,10 +206,10 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                                 </FormControl>
                                 <div className="space-y-1 leading-none">
                                     <FormLabel>
-                                        Activo
+                                        {t('statusActive')}
                                     </FormLabel>
                                     <FormDescription>
-                                        Si está desactivado, no aparecerá en las búsquedas.
+                                        {t('locActiveDesc')}
                                     </FormDescription>
                                 </div>
                             </FormItem>
@@ -217,7 +224,7 @@ export function LocationForm({ initialData, onSubmit, isLoading }: LocationFormP
                     ) : (
                         <Plus className="mr-2 h-4 w-4" />
                     )}
-                    {initialData ? 'Actualizar Ubicación' : 'Crear Ubicación'}
+                    {initialData ? t('locUpdateBtn') : t('locCreateBtn')}
                 </Button>
             </form>
         </Form>

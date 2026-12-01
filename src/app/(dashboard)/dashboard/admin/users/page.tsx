@@ -13,6 +13,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getAdminUsers } from '@/lib/admin/users';
+import { T } from '@/components/ui/T';
+
+const ROLE_KEYS: Record<string, string> = {
+    admin: 'roleAdmin',
+    instructor: 'instructorRole',
+    student: 'studentRole',
+};
 
 export default async function AdminUsersPage() {
     const session = await auth();
@@ -26,9 +33,9 @@ export default async function AdminUsersPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Gestión de Usuarios</h1>
+                <h1 className="text-3xl font-bold tracking-tight"><T k="adminUsersTitle" /></h1>
                 <p className="text-muted-foreground">
-                    Administra los usuarios de la plataforma.
+                    <T k="adminUsersSubtitle" />
                 </p>
             </div>
 
@@ -36,10 +43,10 @@ export default async function AdminUsersPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Usuario</TableHead>
-                            <TableHead>Rol</TableHead>
-                            <TableHead>Estado</TableHead>
-                            <TableHead>Fecha Registro</TableHead>
+                            <TableHead><T k="adminTableUser" /></TableHead>
+                            <TableHead><T k="adminTableRole" /></TableHead>
+                            <TableHead><T k="tableStatus" /></TableHead>
+                            <TableHead><T k="adminTableRegisteredAt" /></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -57,12 +64,12 @@ export default async function AdminUsersPage() {
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant={user.userType === 'instructor' ? 'default' : 'secondary'}>
-                                        {user.userType}
+                                        <T k={ROLE_KEYS[user.userType] ?? 'studentRole'} />
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                                        Activo
+                                        <T k="statusActive" />
                                     </Badge>
                                 </TableCell>
                                 <TableCell>

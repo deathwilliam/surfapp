@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { deleteLocation } from './actions';
+import { T } from '@/components/ui/T';
 
 export default async function AdminLocationsPage() {
     const session = await auth();
@@ -28,15 +29,15 @@ export default async function AdminLocationsPage() {
         <div className="space-y-6 p-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Ubicaciones</h1>
+                    <h1 className="text-3xl font-bold tracking-tight"><T k="adminLocationsTitle" /></h1>
                     <p className="text-muted-foreground">
-                        Gestiona las ubicaciones disponibles para las clases de surf.
+                        <T k="adminLocationsSubtitle" />
                     </p>
                 </div>
                 <Link href="/dashboard/admin/locations/new">
                     <Button>
                         <Plus className="mr-2 h-4 w-4" />
-                        Nueva Ubicación
+                        <T k="adminNewLocation" />
                     </Button>
                 </Link>
             </div>
@@ -45,11 +46,11 @@ export default async function AdminLocationsPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Nombre</TableHead>
-                            <TableHead>Ciudad</TableHead>
-                            <TableHead>País</TableHead>
-                            <TableHead>Estado</TableHead>
-                            <TableHead className="text-right">Acciones</TableHead>
+                            <TableHead><T k="adminTableName" /></TableHead>
+                            <TableHead><T k="adminTableCity" /></TableHead>
+                            <TableHead><T k="adminTableCountry" /></TableHead>
+                            <TableHead><T k="tableStatus" /></TableHead>
+                            <TableHead className="text-right"><T k="tableActions" /></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -70,7 +71,7 @@ export default async function AdminLocationsPage() {
                                             : 'bg-red-100 text-red-800'
                                             }`}
                                     >
-                                        {location.isActive ? 'Activo' : 'Inactivo'}
+                                        {location.isActive ? <T k="statusActive" /> : <T k="statusInactive" />}
                                     </span>
                                 </TableCell>
                                 <TableCell className="text-right">
@@ -95,7 +96,7 @@ export default async function AdminLocationsPage() {
                         {locations.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                                    No hay ubicaciones registradas.
+                                    <T k="adminLocationsEmpty" />
                                 </TableCell>
                             </TableRow>
                         )}
