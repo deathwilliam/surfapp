@@ -227,9 +227,19 @@ Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL
 
 Wait until `docker exec surf-test pg_isready -U surf_test -d surf_test` succeeds
 before applying migrations. CI provisions and health-checks this database
-automatically. Unit tests alone can be run with `npx vitest run --exclude
-'**/*.integration.test.ts'`. Build verification uses dummy service credentials
+automatically. Tests without a database can be run with `npx vitest run --exclude
+'**/*.integration.test.ts' --exclude '**/seed.cleanup.test.ts'`. Build verification uses dummy service credentials
 as listed in `.github/workflows/ci.yml`.
+
+Prisma 6.19 reads its schema/migration paths and seed command from
+`prisma.config.ts`. Its `dotenv/config` import loads local `.env` values without
+overriding shell variables. The CLI seed still imports `scripts/guard-db.mjs`
+before calling the shared `src/lib/demo-seed.ts` implementation; the API calls
+that same implementation only after its unchanged key/production guard.
+The historical datasets remain distinct: CLI has 9 locations, 6 instructors,
+3 students and 1 admin; API has 5 locations, 4 instructors, 3 students and 1 admin.
+`node scripts/inspect-seed.mjs` reports row counts for all ten application tables
+without changing data. Neither schema nor migrations were changed for this cleanup.
 
 ## 📱 Responsive Design
 
@@ -258,3 +268,37 @@ This is a private project. For any questions or suggestions, please contact the 
 ---
 
 **Built with ❤️ for El Salvador's Surf City** 🇸🇻
+
+## Image sources and optimization
+
+Image delivery remains globally `unoptimized` in `next.config.ts`. The source
+inventory is:
+
+- Local beach PNGs in `public/images/beaches/`: `el-tunco`, `el-sunzal`,
+  `el-zonte`, `punta-roca`, `las-flores`, `punta-mango`, `mizata`, `k59`,
+  and `la-bocana`. The home hero/AI/CTA use three of these; the CLI seed
+  supplies all nine to the location cards.
+- The legacy API seed references `/images/locations/{el-tunco,el-sunzal,
+  la-paz,el-zonte,las-flores}.jpg`. These files, and the location-card fallback
+  `/images/placeholder-beach.jpg`, are absent from this checkout. The cleanup
+  preserves the existing fixture values rather than inventing replacement assets.
+- Three decorative home avatars use `https://api.dicebear.com/7.x/avataaars/svg`
+  with seeds 11–13. They use `next/image` with explicit dimensions and
+  `unoptimized` because the responses are SVG.
+- Location cards render database `Location.imageUrl` through `next/image`;
+  admin forms/API accept external URLs without a hostname allowlist.
+- Profile/avatar images come from user-provided `User.profileImageUrl` (including
+  the auth session image) and render through Radix `AvatarImage` across profiles,
+  search, bookings, dashboards, chat and reviews. Their URLs are not host-limited;
+  demo seeds do not assign profile images.
+- The home wave texture is an inline data-URL SVG background, with an inline SVG
+  wave separator. Neither uses the image optimizer.
+
+The two remaining home `<img>` elements were converted to `next/image`, retaining
+sizes and aspect ratio. No remote optimization allowlist is enabled because it
+would reject existing arbitrary location URLs. Expected additional Vercel Image
+Optimization transformations from this change: **zero**, regardless of traffic.
+Direct image transfers still consume normal hosting/external-provider bandwidth;
+there is no measured traffic forecast in this repository. Enabling optimization
+later requires an explicit known-host `remotePatterns` allowlist and a review of
+traffic and size variants; arbitrary user URLs must remain unoptimized.

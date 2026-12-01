@@ -49,6 +49,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
+    // Location photos accept arbitrary admin URLs; profile photos also have no
+    // host allowlist. Keep direct delivery until those sources are constrained.
+    // This adds no Vercel Image Optimization transformations (see README).
     unoptimized: true,
   },
   async headers() {

@@ -238,7 +238,7 @@ export default async function Home() {
                     <div className="flex -space-x-2">
                       {[1, 2, 3].map(i => (
                         <div key={i} className="h-8 w-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden">
-                          <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i + 10}`} alt="User" />
+                          <Image src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i + 10}`} alt="User" width={32} height={32} unoptimized />
                         </div>
                       ))}
                     </div>
@@ -248,7 +248,7 @@ export default async function Home() {
               </div>
               <div className="flex-1 relative max-w-lg mx-auto lg:max-w-none w-full">
                 <div className="relative z-10 rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
-                  <img src="/images/beaches/el-sunzal.png" alt="Surf City AI" className="w-full h-auto aspect-[4/3] object-cover" />
+                  <Image src="/images/beaches/el-sunzal.png" alt="Surf City AI" width={1200} height={900} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full h-auto aspect-[4/3] object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0E225C]/60 to-transparent"></div>
                   <div className="absolute bottom-6 left-6 right-6 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
                     <p className="text-white text-sm font-medium italic">
