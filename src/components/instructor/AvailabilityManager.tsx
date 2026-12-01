@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,13 +50,7 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
     const [duration, setDuration] = useState('60'); // minutes
     const [locationId, setLocationId] = useState<string>(locations[0]?.id || '');
 
-    useEffect(() => {
-        if (date) {
-            fetchSlots(date);
-        }
-    }, [date]);
-
-    async function fetchSlots(selectedDate: Date) {
+    const fetchSlots = useCallback(async (selectedDate: Date) => {
         setIsLoading(true);
         try {
             // Slot dates are calendar days (DATE column): ask for that exact
@@ -80,7 +74,13 @@ export function AvailabilityManager({ locations }: AvailabilityManagerProps) {
         } finally {
             setIsLoading(false);
         }
-    }
+    }, [t]);
+
+    useEffect(() => {
+        if (date) {
+            void fetchSlots(date);
+        }
+    }, [date, fetchSlots]);
 
     async function handleAddSlot() {
         if (!date || !locationId) return;

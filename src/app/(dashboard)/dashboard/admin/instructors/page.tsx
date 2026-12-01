@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AdminUser } from '@/lib/admin/users';
 import {
     Table,
@@ -38,11 +38,7 @@ export default function AdminInstructorsPage() {
     const [loading, setLoading] = useState(true);
     const [processingId, setProcessingId] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchInstructors();
-    }, []);
-
-    const fetchInstructors = async () => {
+    const fetchInstructors = useCallback(async () => {
         try {
             const response = await fetch('/api/admin/users?userType=instructor');
             if (response.ok) {
@@ -62,7 +58,11 @@ export default function AdminInstructorsPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [t]);
+
+    useEffect(() => {
+        void fetchInstructors();
+    }, [fetchInstructors]);
 
     const verifyInstructor = async (id: string, verified: boolean) => {
         setProcessingId(id);

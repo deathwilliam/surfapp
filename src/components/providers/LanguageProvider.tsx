@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useSyncExternalStore } from "react"
+import React, { createContext, useCallback, useContext, useSyncExternalStore } from "react"
 
 type Language = "es" | "en"
 
@@ -682,9 +682,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         window.dispatchEvent(new Event("surf-language-change"))
     }
 
-    const t = (key: string) => {
+    const t = useCallback((key: string) => {
         return translations[language][key] || key
-    }
+    }, [language])
 
     return (
         <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
