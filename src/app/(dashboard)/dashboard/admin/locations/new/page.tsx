@@ -30,7 +30,7 @@ export default function NewLocationPage() {
         <div className="space-y-6 p-6 max-w-4xl mx-auto">
             <div className="flex items-center gap-4">
                 <Link href="/dashboard/admin/locations">
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={t('adminBackToLocationsAria')}>
                         <ArrowLeft className="h-4 w-4" />
                     </Button>
                 </Link>

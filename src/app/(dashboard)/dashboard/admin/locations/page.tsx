@@ -1,6 +1,7 @@
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
     Table,
     TableBody,
@@ -27,7 +28,7 @@ export default async function AdminLocationsPage() {
 
     return (
         <div className="space-y-6 p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight"><T k="adminLocationsTitle" /></h1>
                     <p className="text-muted-foreground">
@@ -42,7 +43,7 @@ export default async function AdminLocationsPage() {
                 </Link>
             </div>
 
-            <div className="border rounded-lg">
+            <div className="border rounded-lg overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -65,28 +66,25 @@ export default async function AdminLocationsPage() {
                                 <TableCell>{location.city}</TableCell>
                                 <TableCell>{location.country}</TableCell>
                                 <TableCell>
-                                    <span
-                                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${location.isActive
-                                            ? 'bg-green-100 text-green-800'
-                                            : 'bg-red-100 text-red-800'
-                                            }`}
-                                    >
+                                    <Badge variant={location.isActive ? 'secondary' : 'destructive'}>
                                         {location.isActive ? <T k="statusActive" /> : <T k="statusInactive" />}
-                                    </span>
+                                    </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
                                     <div className="flex justify-end gap-2">
                                         <Link href={`/dashboard/admin/locations/${location.id}`}>
-                                            <Button variant="ghost" size="icon">
+                                            <Button variant="ghost" size="icon" className="h-10 w-10">
                                                 <Pencil className="h-4 w-4" />
+                                                <span className="sr-only"><T k="adminEditLocationAria" /></span>
                                             </Button>
                                         </Link>
                                         <form action={async () => {
                                             'use server';
                                             await deleteLocation(location.id);
                                         }}>
-                                            <Button variant="ghost" size="icon" className="text-destructive">
+                                            <Button variant="ghost" size="icon" className="h-10 w-10 text-destructive">
                                                 <Trash2 className="h-4 w-4" />
+                                                <span className="sr-only"><T k="adminDeleteLocationAria" /></span>
                                             </Button>
                                         </form>
                                     </div>

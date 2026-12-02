@@ -67,12 +67,12 @@ export default async function StudentBookingsPage() {
     );
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-            {/* Gradient Header */}
-            <div className="bg-gradient-to-r from-cyan-500 to-blue-600 py-12 text-white">
+        <div className="min-h-screen bg-background">
+            {/* Header */}
+            <div className="bg-primary py-12 text-primary-foreground">
                 <div className="container">
                     <h1 className="font-heading text-4xl font-bold md:text-5xl"><T k="bookingsTitle" /></h1>
-                    <p className="mt-3 text-lg text-blue-50">
+                    <p className="mt-3 text-lg text-primary-foreground/85">
                         <T k="bookingsSubtitle" />
                     </p>
                 </div>
@@ -80,7 +80,7 @@ export default async function StudentBookingsPage() {
 
             <div className="container py-10">
                 <div className="mb-8">
-                    <h1 className="font-heading text-3xl font-bold"><T k="bookingsTitle" /></h1>
+                    <h2 className="font-heading text-3xl font-bold text-foreground"><T k="bookingsTitle" /></h2>
                     <p className="text-muted-foreground"><T k="bookingsSubtitle" /></p>
                 </div>
 
@@ -128,7 +128,7 @@ export default async function StudentBookingsPage() {
                                             </span>
                                         </div>
                                         <div className="pt-2">
-                                            <p className="text-lg font-semibold text-primary">
+                                            <p className="text-lg font-semibold text-foreground">
                                                 ${Number(booking.price)}
                                             </p>
                                         </div>
@@ -178,7 +178,7 @@ export default async function StudentBookingsPage() {
                                     <T k="bookingsSubtitle" />
                                 </p>
                                 <Link href="/search">
-                                    <Button className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md">
+                                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-md">
                                         <T k="newBooking" />
                                     </Button>
                                 </Link>

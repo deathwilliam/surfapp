@@ -69,7 +69,7 @@ export function NotificationBell() {
     return (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative" aria-label={t('notificationsTitle')}>
+                <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label={t('notificationsTitle')}>
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
                         <Badge
@@ -113,7 +113,7 @@ export function NotificationBell() {
                                 <Link
                                     key={notification.id}
                                     href={href}
-                                    className={`block border-b p-4 hover:bg-muted/50 cursor-pointer transition-colors ${!notification.isRead ? 'bg-blue-50/50' : ''
+                                    className={`block border-b p-4 hover:bg-muted/50 cursor-pointer transition-colors ${!notification.isRead ? 'bg-muted/60' : ''
                                         }`}
                                     onClick={() => handleNotificationClick(notification)}
                                 >

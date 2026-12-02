@@ -39,13 +39,13 @@ export default async function InstructorProfilePage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-2xl font-bold text-primary"><T k="instructorProfileTitle" /></h3>
+                <h1 className="text-2xl font-bold text-foreground"><T k="instructorProfileTitle" /></h1>
                 <p className="text-sm text-muted-foreground">
                     <T k="instructorProfileDesc" />
                 </p>
             </div>
-            <Separator className="bg-blue-100" />
-            <div className="rounded-xl border border-blue-100 bg-white p-6 shadow-sm">
+            <Separator />
+            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
                 <ProfileForm initialData={initialData} availableLocations={locations} />
             </div>
         </div>

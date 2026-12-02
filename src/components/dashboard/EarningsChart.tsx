@@ -26,20 +26,20 @@ export function EarningsChart({ data }: EarningsChartProps) {
             <BarChart data={data}>
                 <defs>
                     <linearGradient id="oceanGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#0ea5e9" stopOpacity={1} />
-                        <stop offset="100%" stopColor="#2563eb" stopOpacity={1} />
+                        <stop offset="0%" stopColor="hsl(var(--chart-2))" stopOpacity={1} />
+                        <stop offset="100%" stopColor="hsl(var(--chart-1))" stopOpacity={1} />
                     </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                 <XAxis
                     dataKey="name"
-                    stroke="#888888"
+                    stroke="hsl(var(--muted-foreground))"
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
                 />
                 <YAxis
-                    stroke="#888888"
+                    stroke="hsl(var(--muted-foreground))"
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
@@ -47,7 +47,12 @@ export function EarningsChart({ data }: EarningsChartProps) {
                 />
                 <Tooltip
                     cursor={{ fill: 'transparent' }}
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    contentStyle={{
+                        borderRadius: '8px',
+                        border: '1px solid hsl(var(--border))',
+                        backgroundColor: 'hsl(var(--popover))',
+                        color: 'hsl(var(--popover-foreground))',
+                    }}
                     formatter={(value: number) => [`$${value}`, t('earningsLabel')]}
                 />
                 <Bar

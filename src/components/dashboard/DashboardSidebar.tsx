@@ -71,9 +71,9 @@ export function DashboardSidebar() {
     }
 
     return (
-        <aside className="w-64 border-r border-sidebar-border bg-gradient-to-b from-blue-50/50 to-background hidden md:block">
+        <aside className="w-64 border-r border-sidebar-border bg-sidebar text-sidebar-foreground hidden md:block">
             <div className="p-6">
-                <h2 className="text-lg font-semibold text-foreground/80 mb-6 px-2">{t('sidebarMenu')}</h2>
+                <h2 className="text-lg font-semibold text-sidebar-foreground/80 mb-6 px-2">{t('sidebarMenu')}</h2>
                 <nav className="space-y-1">
                     {links.map((link) => {
                         const Icon = link.icon;
@@ -85,10 +85,10 @@ export function DashboardSidebar() {
                                 key={link.href}
                                 href={link.href}
                                 className={cn(
-                                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 relative",
+                                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 relative",
                                     isActive
-                                        ? "bg-primary/10 text-primary shadow-sm"
-                                        : "text-muted-foreground hover:bg-primary/5 hover:text-primary"
+                                        ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
+                                        : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                                 )}
                             >
                                 <Icon className="h-4 w-4" />

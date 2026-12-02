@@ -20,12 +20,12 @@ export default async function AvailabilityPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-2xl font-bold text-primary"><T k="instructorAvailabilityTitle" /></h3>
+                <h1 className="text-2xl font-bold text-foreground"><T k="instructorAvailabilityTitle" /></h1>
                 <p className="text-sm text-muted-foreground">
                     <T k="instructorAvailabilityDesc" />
                 </p>
             </div>
-            <Separator className="bg-blue-100" />
+            <Separator />
             <AvailabilityManager locations={locations} />
         </div>
     );

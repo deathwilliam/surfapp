@@ -55,7 +55,7 @@ export default async function BookingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-medium"><T k="instructorBookingsTitle" /></h3>
+                <h1 className="text-lg font-medium text-foreground"><T k="instructorBookingsTitle" /></h1>
                 <p className="text-sm text-muted-foreground">
                     <T k="instructorBookingsDesc" />
                 </p>

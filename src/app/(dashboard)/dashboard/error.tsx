@@ -24,7 +24,7 @@ export default function DashboardError({
             <div className="rounded-full bg-destructive/10 p-4 mb-4">
                 <AlertCircle className="h-8 w-8 text-destructive" />
             </div>
-            <h2 className="text-xl font-semibold mb-2">{t('dashboardErrorTitle')}</h2>
+            <h1 className="text-xl font-semibold mb-2">{t('dashboardErrorTitle')}</h1>
             <p className="text-muted-foreground mb-4 max-w-md">
                 {t('dashboardErrorDesc')}
             </p>

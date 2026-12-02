@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
-import { Send } from 'lucide-react';
+import { Send, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface Message {
@@ -36,6 +36,8 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isInitialLoading, setIsInitialLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const lastMessageIdRef = useRef<string | null>(null);
 
@@ -49,9 +51,15 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data);
+                setLoadError(false);
+            } else {
+                setLoadError(true);
             }
         } catch (error) {
             console.error('Error fetching messages:', error);
+            setLoadError(true);
+        } finally {
+            setIsInitialLoading(false);
         }
     }, [bookingId]);
 
@@ -129,6 +137,22 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
     return (
         <Card className="flex h-[500px] flex-col">
             <CardContent className="flex-1 overflow-y-auto p-4">
+                {isInitialLoading ? (
+                    <div role="status" aria-live="polite" className="flex h-full items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                ) : loadError && messages.length === 0 ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+                        <p className="text-sm text-destructive">{t('chatLoadError')}</p>
+                        <Button variant="outline" size="sm" onClick={() => void fetchMessages()}>
+                            {t('retry')}
+                        </Button>
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                        {t('startConversation')}
+                    </div>
+                ) : (
                 <div className="space-y-4">
                     {messages.map((message) => {
                         const isMe = message.senderId === session.user?.id;
@@ -154,7 +178,7 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
                                     <div
                                         className={`rounded-lg px-4 py-2 ${isMe
                                             ? 'bg-primary text-primary-foreground'
-                                            : 'bg-muted'
+                                            : 'bg-muted text-foreground'
                                             }`}
                                     >
                                         <p className="text-sm">{message.messageText}</p>
@@ -170,6 +194,7 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
                     })}
                     <div ref={messagesEndRef} />
                 </div>
+                )}
             </CardContent>
             <CardFooter className="border-t p-3">
                 <div className="flex w-full gap-2">
@@ -183,6 +208,7 @@ export function ChatWindow({ bookingId }: ChatWindowProps) {
                     />
                     <Button
                         size="icon"
+                        className="h-10 w-10 shrink-0"
                         aria-label={t('chatSendAria')}
                         onClick={handleSendMessage}
                         disabled={isLoading || !newMessage.trim()}

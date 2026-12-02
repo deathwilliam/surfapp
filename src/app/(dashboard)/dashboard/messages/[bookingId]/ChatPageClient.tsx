@@ -25,7 +25,7 @@ export function ChatPageClient({ bookingId, otherUserName }: ChatPageClientProps
                 </Link>
             </div>
             <div className="mb-4">
-                <h1 className="font-heading text-2xl font-bold text-primary">
+                <h1 className="font-heading text-2xl font-bold text-foreground">
                     {t('chatWith')} {otherUserName}
                 </h1>
             </div>
