@@ -10,17 +10,17 @@ export function Footer() {
     const { t } = useLanguage();
 
     return (
-        <footer className="relative overflow-hidden border-t bg-gradient-to-br from-[#00D4D4]/5 via-background to-[#FF6B35]/5">
+        <footer className="relative overflow-hidden border-t border-border bg-muted/30">
             {/* Wave decoration */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00D4D4] via-[#FFD23F] to-[#FF6B35]" />
+            <div className="absolute top-0 left-0 h-1 w-full bg-brand-ocean" />
 
             <div className="container py-12 md:py-16">
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
                     {/* Brand Section */}
                     <div className="lg:col-span-2 space-y-4">
                         <Link href="/" className="flex items-center space-x-2 group w-fit">
-                            <Waves className="h-7 w-7 text-primary transition-transform group-hover:scale-110" />
-                            <span className="font-heading text-2xl font-bold bg-gradient-to-r from-[#00D4D4] to-[#FF6B35] bg-clip-text text-transparent">
+                            <Waves className="h-7 w-7 text-primary" />
+                            <span className="font-heading text-2xl font-bold bg-brand-ocean bg-clip-text text-transparent">
                                 Surf City
                             </span>
                         </Link>
@@ -34,7 +34,7 @@ export function Footer() {
                                 href="https://facebook.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white hover:scale-110"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                                 aria-label="Facebook"
                             >
                                 <Facebook className="h-4 w-4" />
@@ -43,14 +43,14 @@ export function Footer() {
                                 href="https://instagram.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white hover:scale-110"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                                 aria-label="Instagram"
                             >
                                 <Instagram className="h-4 w-4" />
                             </a>
                             <a
                                 href="mailto:info@surfcity.sv"
-                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white hover:scale-110"
+                                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                                 aria-label="Email"
                             >
                                 <Mail className="h-4 w-4" />
@@ -99,7 +99,7 @@ export function Footer() {
                             <li><Link href="/register?type=instructor" className="hover:text-primary transition-colors">{t('becomeInstructor')}</Link></li>
                             <li className="pt-2">
                                 <Link href="/register" className="inline-block">
-                                    <Button size="sm" className="bg-gradient-to-r from-[#00D4D4] to-[#00B8B8] hover:from-[#00B8B8] hover:to-[#008B8B] text-white transition-all">
+                                    <Button size="sm">
                                         {t('register')}
                                     </Button>
                                 </Link>

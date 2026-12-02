@@ -39,7 +39,7 @@ export function Navbar() {
 
     return (
         <header
-            className={`sticky top-0 z-50 w-full border-b transition-all duration-300 ${isScrolled
+            className={`sticky top-0 z-50 w-full border-b transition-[background-color,box-shadow] duration-300 ${isScrolled
                 ? 'bg-background/98 backdrop-blur-md shadow-md'
                 : 'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
                 }`}
@@ -48,8 +48,8 @@ export function Navbar() {
                 {/* Logo */}
                 <div className="flex items-center gap-2">
                     <Link href="/" className="flex items-center space-x-2 group">
-                        <Waves className="h-6 w-6 text-primary transition-transform group-hover:scale-110" />
-                        <span className="font-heading text-xl font-bold bg-gradient-to-r from-[#00D4D4] to-[#FF6B35] bg-clip-text text-transparent">
+                        <Waves className="h-6 w-6 text-primary" />
+                        <span className="font-heading text-xl font-bold bg-brand-ocean bg-clip-text text-transparent">
                             Surf City
                         </span>
                     </Link>
@@ -64,7 +64,7 @@ export function Navbar() {
                     >
                         {t('search')}
                         {isActive('/search') && (
-                            <span className="absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-[#00D4D4] to-[#FF6B35]" />
+                            <span className="absolute -bottom-2 left-0 h-0.5 w-full bg-secondary" />
                         )}
                     </Link>
                     <Link
@@ -74,7 +74,7 @@ export function Navbar() {
                     >
                         {t('howItWorks')}
                         {isActive('/how-it-works') && (
-                            <span className="absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-[#00D4D4] to-[#FF6B35]" />
+                            <span className="absolute -bottom-2 left-0 h-0.5 w-full bg-secondary" />
                         )}
                     </Link>
                     <Link
@@ -84,7 +84,7 @@ export function Navbar() {
                     >
                         {t('advisor')}
                         {isActive('/ai-advisor') && (
-                            <span className="absolute -bottom-2 left-0 w-full h-0.5 bg-gradient-to-r from-[#00D4D4] to-[#FF6B35]" />
+                            <span className="absolute -bottom-2 left-0 h-0.5 w-full bg-secondary" />
                         )}
                     </Link>
                 </nav>
@@ -107,7 +107,7 @@ export function Navbar() {
                                 </Button>
                             </Link>
                             <Link href="/register">
-                                <Button size="sm" className="bg-gradient-to-r from-[#00D4D4] to-[#00B8B8] hover:from-[#00B8B8] hover:to-[#008B8B] text-white transition-all">
+                                <Button size="sm">
                                     {t('register')}
                                 </Button>
                             </Link>
@@ -178,7 +178,7 @@ export function Navbar() {
                                         </Button>
                                     </Link>
                                     <Link href="/register" className="w-full">
-                                        <Button className="w-full bg-gradient-to-r from-[#00D4D4] to-[#00B8B8] text-white">
+                                        <Button className="w-full">
                                             {t('register')}
                                         </Button>
                                     </Link>
