@@ -8,7 +8,8 @@ interface InstructorHeaderProps {
         name: string;
         image: string | null;
         locations: string[];
-        rating: number;
+        /** null when there are no real (visible) reviews yet. */
+        rating: number | null;
         reviewCount: number;
         specialties: string[];
         isVerified: boolean;
@@ -49,17 +50,28 @@ export function InstructorHeader({ instructor }: InstructorHeaderProps) {
                             )}
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-4 text-muted-foreground">
-                            <div className="flex items-center gap-1.5">
-                                <MapPin className="h-4 w-4 text-secondary" />
-                                <span className="font-medium">{instructor.locations.join(', ')}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 shadow-sm">
-                                <Star className="h-4 w-4 fill-secondary text-secondary" />
-                                <span className="font-bold text-foreground">
-                                    {instructor.rating.toFixed(1)}
-                                </span>
-                                <span className="text-sm">({instructor.reviewCount} <T k="reviewsCountLabel" />)</span>
-                            </div>
+                            {instructor.locations.length > 0 && (
+                                <div className="flex items-center gap-1.5">
+                                    <MapPin className="h-4 w-4 text-secondary" aria-hidden="true" />
+                                    <span className="font-medium">
+                                        {instructor.locations.slice(0, 3).join(', ')}
+                                        {instructor.locations.length > 3 && ` +${instructor.locations.length - 3}`}
+                                    </span>
+                                </div>
+                            )}
+                            {instructor.rating !== null ? (
+                                <div className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 shadow-sm">
+                                    <Star className="h-4 w-4 fill-secondary text-secondary" aria-hidden="true" />
+                                    <span className="font-bold text-foreground">
+                                        {instructor.rating.toFixed(1)}
+                                    </span>
+                                    <span className="text-sm">({instructor.reviewCount} <T k="reviewsCountLabel" />)</span>
+                                </div>
+                            ) : (
+                                <Badge variant="outline" className="font-normal">
+                                    <T k="newInstructor" />
+                                </Badge>
+                            )}
                         </div>
                     </div>
 

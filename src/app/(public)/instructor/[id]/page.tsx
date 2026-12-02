@@ -1,10 +1,14 @@
 import prisma from '@/lib/prisma';
 import { notFound } from 'next/navigation';
-import { todayInSV } from '@/lib/dates';
+import Link from 'next/link';
+import { CalendarX } from 'lucide-react';
+import { hasSlotStarted, todayInSV } from '@/lib/dates';
 import { InstructorHeader } from '@/components/instructor/InstructorHeader';
 import { BookingWidget } from '@/components/instructor/BookingWidget';
 import { Separator } from '@/components/ui/separator';
 import { ReviewList } from '@/components/reviews/ReviewList';
+import { Button } from '@/components/ui/button';
+import { T } from '@/components/ui/T';
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -34,11 +38,15 @@ export default async function InstructorProfilePage({ params }: PageProps) {
                 gte: todayInSV(),
             },
         },
-        orderBy: {
-            date: 'asc',
-        },
-        take: 30,
+        include: { location: { select: { name: true } } },
+        orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+        take: 60,
     });
+
+    // Slots a student can actually book right now.
+    const openSlots = availabilitySlots.filter(
+        (slot) => slot.isAvailable && slot.currentBookings < slot.maxStudents && !hasSlotStarted(slot.date, slot.startTime)
+    );
 
 
 
@@ -62,6 +70,11 @@ export default async function InstructorProfilePage({ params }: PageProps) {
         },
         take: 10,
     });
+    // Seeded profiles carry averageRating/totalReviews with no review rows
+    // behind them ("Reseñas (52)" over "no reviews yet"): count real ones.
+    const realReviewCount = await prisma.review.count({
+        where: { instructorId: user.instructorProfile.id, isVisible: true },
+    });
 
     // Prepare instructor data
     const instructor = {
@@ -71,17 +84,19 @@ export default async function InstructorProfilePage({ params }: PageProps) {
         bio: user.instructorProfile.bio,
         experienceYears: user.instructorProfile.experienceYears,
         hourlyRate: Number(user.instructorProfile.hourlyRate),
-        rating: Number(user.instructorProfile.averageRating),
-        reviewCount: user.instructorProfile.totalReviews,
+        // averageRating is recomputed from real reviews when one is created.
+        rating: realReviewCount > 0 ? Number(user.instructorProfile.averageRating) : null,
+        reviewCount: realReviewCount,
         specialties: Array.isArray(user.instructorProfile.specialties)
             ? (user.instructorProfile.specialties as string[])
             : [],
         isVerified: user.instructorProfile.isVerified,
-        locations: ['El Zonte', 'El Tunco'], // Default locations for now since we don't have them in DB yet
+        // Beaches of the upcoming open slots (was hard-coded for everyone).
+        locations: [...new Set(openSlots.map((slot) => slot.location.name))].sort(),
     };
 
     // Prepare availability data
-    const availability = availabilitySlots.map((slot) => ({
+    const availability = openSlots.map((slot) => ({
         id: slot.id,
         date: slot.date,
         startTime: slot.startTime,
@@ -92,35 +107,37 @@ export default async function InstructorProfilePage({ params }: PageProps) {
     }));
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-blue-50/50 to-white">
-            <InstructorHeader instructor={instructor} />
+        <div className="bg-background py-8">
+            <div className="container">
+                <InstructorHeader instructor={instructor} />
+            </div>
 
-            <Separator className="my-8 container" />
+            <Separator className="container my-8" />
 
             <div className="container grid gap-8 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-8">
                     <section>
-                        <h2 className="mb-4 font-heading text-2xl font-bold text-primary">Sobre mí</h2>
+                        <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="aboutMe" /></h2>
                         <p className="text-muted-foreground whitespace-pre-line">
-                            {instructor.bio || 'Este instructor aún no ha agregado una biografía.'}
+                            {instructor.bio || <T k="noBioYet" />}
                         </p>
                     </section>
 
                     <section>
-                        <h2 className="mb-4 font-heading text-2xl font-bold text-primary">Experiencia</h2>
-                        <div className="rounded-lg border border-blue-100 bg-white shadow-sm p-6">
+                        <h2 className="mb-4 font-heading text-2xl font-bold text-primary"><T k="experienceTitle" /></h2>
+                        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <p className="text-sm font-medium text-muted-foreground">
-                                        Años de experiencia
+                                        <T k="yearsOfExperience" />
                                     </p>
                                     <p className="text-lg font-semibold">
-                                        {instructor.experienceYears || 0} años
+                                        {instructor.experienceYears || 0} <T k="yearsUnit" />
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-sm font-medium text-muted-foreground">
-                                        Precio por hora
+                                        <T k="pricePerHourLabel" />
                                     </p>
                                     <p className="text-lg font-semibold">
                                         ${instructor.hourlyRate}
@@ -132,9 +149,9 @@ export default async function InstructorProfilePage({ params }: PageProps) {
 
                     <section>
                         <h2 className="mb-4 font-heading text-2xl font-bold text-primary">
-                            Reseñas ({instructor.reviewCount})
+                            <T k="reviewsTitle" /> ({instructor.reviewCount})
                         </h2>
-                        <div className="rounded-lg border border-blue-100 bg-white shadow-sm p-6">
+                        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
                             <ReviewList reviews={reviews} />
                         </div>
                     </section>
@@ -143,9 +160,20 @@ export default async function InstructorProfilePage({ params }: PageProps) {
                 <div className="lg:col-span-1">
                     <div className="sticky top-24">
                         <h2 className="mb-4 font-heading text-xl font-bold text-primary">
-                            Reservar Clase
+                            <T k="bookAClass" />
                         </h2>
-                        <BookingWidget slots={availability} instructor={instructor} />
+                        {availability.length > 0 ? (
+                            <BookingWidget slots={availability} instructor={instructor} />
+                        ) : (
+                            <div className="rounded-lg border border-dashed border-border bg-card p-6 text-center">
+                                <CalendarX className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                                <p className="mt-3 font-medium text-foreground"><T k="noSlotsProfileTitle" /></p>
+                                <p className="mt-1 text-sm text-muted-foreground"><T k="noSlotsProfileHint" /></p>
+                                <Button asChild variant="outline" className="mt-4">
+                                    <Link href="/search"><T k="findOtherInstructor" /></Link>
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

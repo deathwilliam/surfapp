@@ -85,38 +85,38 @@ export function BookingModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px] overflow-hidden p-0 gap-0 border-cyan-200">
-                <DialogHeader className="bg-gradient-to-r from-cyan-500 to-blue-600 p-6 text-white">
+            <DialogContent className="sm:max-w-[425px] overflow-hidden p-0 gap-0">
+                <DialogHeader className="bg-brand-ocean p-6 text-primary-foreground">
                     <DialogTitle className="text-xl flex items-center gap-2">
                         <Check className="h-5 w-5" />
                         {t('confirmBooking')}
                     </DialogTitle>
-                    <DialogDescription className="text-blue-50">
+                    <DialogDescription className="text-primary-foreground/85">
                         {t('reviewDetails')}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="p-6 space-y-4">
-                    <div className="rounded-lg bg-cyan-50/50 p-4 border border-cyan-100 space-y-3">
+                    <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
                         {/* Instructor */}
                         <div className="flex items-center gap-3">
-                            <div className="bg-white p-2 rounded-full shadow-sm">
-                                <User className="h-4 w-4 text-cyan-600" />
+                            <div className="rounded-full bg-card p-2 shadow-sm">
+                                <User className="h-4 w-4 text-secondary" aria-hidden="true" />
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{t('instructorLabel')}</p>
-                                <p className="font-semibold text-gray-900">{instructor.name}</p>
+                                <p className="font-semibold text-foreground">{instructor.name}</p>
                             </div>
                         </div>
 
                         {/* Date */}
                         <div className="flex items-center gap-3">
-                            <div className="bg-white p-2 rounded-full shadow-sm">
-                                <Calendar className="h-4 w-4 text-cyan-600" />
+                            <div className="rounded-full bg-card p-2 shadow-sm">
+                                <Calendar className="h-4 w-4 text-secondary" aria-hidden="true" />
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{t('dateLabel')}</p>
-                                <p className="font-semibold text-gray-900 capitalize">
+                                <p className="font-semibold text-foreground first-letter:uppercase">
                                     {format(
                                         // DATE column: UTC wrapper of the SV calendar day.
                                         slotWallClock(slot.date),
@@ -129,12 +129,12 @@ export function BookingModal({
 
                         {/* Time */}
                         <div className="flex items-center gap-3">
-                            <div className="bg-white p-2 rounded-full shadow-sm">
-                                <Clock className="h-4 w-4 text-cyan-600" />
+                            <div className="rounded-full bg-card p-2 shadow-sm">
+                                <Clock className="h-4 w-4 text-secondary" aria-hidden="true" />
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{t('timeLabel')}</p>
-                                <p className="font-semibold text-gray-900">
+                                <p className="font-semibold text-foreground">
                                     {(() => {
                                         const start = new Date(slot.startTime);
                                         const end = new Date(slot.endTime);
@@ -149,19 +149,19 @@ export function BookingModal({
                         </div>
 
                         {/* Price */}
-                        <div className="flex items-center gap-3 pt-2 border-t border-cyan-100 mt-2">
-                            <div className="bg-white p-2 rounded-full shadow-sm">
-                                <DollarSign className="h-4 w-4 text-green-600" />
+                        <div className="flex items-center gap-3 mt-2 border-t border-border pt-2">
+                            <div className="rounded-full bg-card p-2 shadow-sm">
+                                <DollarSign className="h-4 w-4 text-primary" aria-hidden="true" />
                             </div>
                             <div className="flex-1">
                                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{t('totalPriceLabel')}</p>
-                                <p className="text-lg font-bold text-green-600">${instructor.hourlyRate}</p>
+                                <p className="text-lg font-bold text-primary">${instructor.hourlyRate}</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <DialogFooter className="p-6 pt-0 bg-gray-50/50">
+                <DialogFooter className="p-6 pt-0">
                     <div className="flex w-full gap-2">
                         <Button variant="outline" onClick={onClose} disabled={isLoading} className="flex-1">
                             {t('cancel')}
@@ -169,7 +169,7 @@ export function BookingModal({
                         <Button
                             onClick={handleConfirm}
                             disabled={isLoading}
-                            className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white"
+                            className="flex-1"
                         >
                             {isLoading ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -203,3 +203,14 @@
   margin-inline: auto;
   padding-inline: 2rem;
 }
+/* Brand surfaces built from theme tokens (UI plan 2026-11-30, phase 1).
+   Use these instead of hard-coded `from-cyan-500 to-blue-600` gradients:
+   they follow --primary/--secondary, so they also work in dark mode. */
+@utility bg-brand-ocean {
+  background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+}
+
+/* Overlay for text on top of beach photos. */
+@utility bg-brand-hero {
+  background-image: linear-gradient(135deg, hsl(var(--primary) / 0.92) 0%, hsl(var(--secondary) / 0.78) 100%);
+}

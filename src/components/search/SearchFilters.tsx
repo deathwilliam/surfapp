@@ -13,7 +13,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { MapPin, DollarSign, TrendingUp, Filter, X } from 'lucide-react';
+import { MapPin, DollarSign, TrendingUp, Filter, X, ChevronDown } from 'lucide-react';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface SearchFiltersProps {
     locations: { id: string; name: string }[];
@@ -22,6 +23,7 @@ interface SearchFiltersProps {
 export function SearchFilters({ locations }: SearchFiltersProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { t } = useLanguage();
 
     const [location, setLocation] = useState(searchParams.get('locationId') || 'all');
     const [priceRange, setPriceRange] = useState([
@@ -29,6 +31,9 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
         Number(searchParams.get('maxPrice')) || 100,
     ]);
     const [level, setLevel] = useState(searchParams.get('level') || 'all');
+    const [isOpen, setIsOpen] = useState(false);
+    // Filters applied in the URL, shown as a count on the collapsed header.
+    const activeCount = ['locationId', 'minPrice', 'maxPrice', 'level'].filter((key) => searchParams.get(key)).length;
 
     // Reset draft filters before rendering children when the URL changes.
     const query = searchParams.toString();
@@ -62,31 +67,44 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
     };
 
     return (
-        <div className="sticky top-24 space-y-6 rounded-lg border border-cyan-200 bg-white shadow-lg">
-            {/* Gradient Header */}
-            <div className="bg-gradient-to-r from-cyan-500 to-blue-600 p-4 text-white">
-                <div className="flex items-center gap-2">
-                    <Filter className="h-5 w-5" />
-                    <h3 className="font-heading text-lg font-semibold">Filtros</h3>
-                </div>
-                <p className="mt-1 text-sm text-blue-50">
-                    Encuentra tu instructor ideal
-                </p>
-            </div>
+        <div className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-sm lg:sticky lg:top-24">
+            {/* On mobile the panel starts collapsed so results are visible
+                without scrolling past every filter; always open on desktop. */}
+            <button
+                type="button"
+                onClick={() => setIsOpen((open) => !open)}
+                aria-expanded={isOpen}
+                aria-controls="search-filters-panel"
+                className="flex w-full items-center justify-between gap-2 border-b border-border bg-muted/40 px-6 py-4 text-left lg:pointer-events-none"
+            >
+                <span className="flex items-center gap-2">
+                    <Filter className="h-5 w-5" aria-hidden="true" />
+                    <span className="font-heading text-lg font-semibold text-foreground">{t('filtersTitle')}</span>
+                    {activeCount > 0 && (
+                        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                            {activeCount}
+                        </span>
+                    )}
+                </span>
+                <ChevronDown
+                    className={`h-5 w-5 text-muted-foreground transition-transform lg:hidden ${isOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                />
+            </button>
 
-            <div className="space-y-8 p-6 pt-0">
+            <div id="search-filters-panel" className={`space-y-6 p-6 ${isOpen ? 'block' : 'hidden'} lg:block`}>
                 {/* Location Filter */}
-                <div className="space-y-2 mb-4">
-                    <Label className="flex items-center gap-2 text-sm font-medium">
-                        <MapPin className="h-4 w-4 text-cyan-600" />
-                        Ubicación
+                <div className="space-y-2">
+                    <Label htmlFor="filter-beach" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <MapPin className="h-4 w-4 text-secondary" aria-hidden="true" />
+                        {t('beachLabel')}
                     </Label>
                     <Select value={location} onValueChange={setLocation}>
-                        <SelectTrigger className="border-cyan-200 focus:ring-cyan-500">
-                            <SelectValue placeholder="Selecciona una playa" />
+                        <SelectTrigger id="filter-beach" className="w-full">
+                            <SelectValue placeholder={t('allBeaches')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Todas las playas</SelectItem>
+                            <SelectItem value="all">{t('allBeaches')}</SelectItem>
                             {locations.map((loc) => (
                                 <SelectItem key={loc.id} value={loc.id}>
                                     {loc.name}
@@ -98,11 +116,11 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
 
                 {/* Price Filter */}
                 <div className="space-y-3">
-                    <Label className="flex items-center gap-2 text-sm font-medium">
-                        <DollarSign className="h-4 w-4 text-cyan-600" />
-                        Precio por hora
+                    <Label className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <DollarSign className="h-4 w-4 text-secondary" aria-hidden="true" />
+                        {t('pricePerHourLabel')}
                     </Label>
-                    <div className="rounded-lg bg-cyan-50/50 p-4">
+                    <div className="rounded-lg bg-muted/50 p-4">
                         <Slider
                             defaultValue={[0, 100]}
                             value={priceRange}
@@ -110,27 +128,26 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
                             max={100}
                             step={5}
                             onValueChange={setPriceRange}
-                            className="[&_[role=slider]]:bg-cyan-600 [&_[role=slider]]:border-cyan-600"
                         />
-                        <div className="mt-3 flex justify-between text-sm font-medium">
-                            <span className="rounded-md bg-white px-2 py-1 shadow-sm">${priceRange[0]}</span>
-                            <span className="rounded-md bg-white px-2 py-1 shadow-sm">${priceRange[1]}</span>
+                        <div className="mt-3 flex justify-between text-sm font-medium text-foreground">
+                            <span className="rounded-md bg-card px-2 py-1 shadow-sm">${priceRange[0]}</span>
+                            <span className="rounded-md bg-card px-2 py-1 shadow-sm">${priceRange[1]}</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Level Filter: matches InstructorProfile.levels */}
                 <div className="space-y-2">
-                    <Label className="flex items-center gap-2 text-sm font-medium">
-                        <TrendingUp className="h-4 w-4 text-cyan-600" />
-                        Nivel
+                    <Label htmlFor="filter-level" className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <TrendingUp className="h-4 w-4 text-secondary" aria-hidden="true" />
+                        {t('levelLabel')}
                     </Label>
                     <Select value={level} onValueChange={setLevel}>
-                        <SelectTrigger className="border-cyan-200 focus:ring-cyan-500">
-                            <SelectValue placeholder="Cualquier nivel" />
+                        <SelectTrigger id="filter-level" className="w-full">
+                            <SelectValue placeholder={t('allLevels')} />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Todos los niveles</SelectItem>
+                            <SelectItem value="all">{t('allLevels')}</SelectItem>
                             {STUDENT_LEVELS.map((lvl) => (
                                 <SelectItem key={lvl} value={lvl}>
                                     {STUDENT_LEVEL_LABELS[lvl]}
@@ -141,16 +158,13 @@ export function SearchFilters({ locations }: SearchFiltersProps) {
                 </div>
 
                 <div className="flex flex-col gap-2 pt-2">
-                    <Button
-                        onClick={applyFilters}
-                        className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700"
-                    >
-                        <Filter className="mr-2 h-4 w-4" />
-                        Aplicar Filtros
+                    <Button onClick={applyFilters}>
+                        <Filter className="mr-2 h-4 w-4" aria-hidden="true" />
+                        {t('applyFilters')}
                     </Button>
-                    <Button variant="outline" onClick={clearFilters} className="border-cyan-200 hover:bg-cyan-50">
-                        <X className="mr-2 h-4 w-4" />
-                        Limpiar
+                    <Button variant="outline" onClick={clearFilters}>
+                        <X className="mr-2 h-4 w-4" aria-hidden="true" />
+                        {t('clearFilters')}
                     </Button>
                 </div>
             </div>

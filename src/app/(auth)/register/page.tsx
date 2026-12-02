@@ -79,8 +79,8 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#00D4D4] via-[#00B8B8] to-[#FF6B35] px-4 py-12">
-            <div className="w-full max-w-md space-y-8 rounded-2xl border border-blue-200 bg-white p-8 shadow-2xl">
+        <div className="flex items-center justify-center bg-brand-hero px-4 py-12 md:py-20">
+            <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 text-card-foreground shadow-2xl">
                 <div className="text-center">
                     <h1 className="font-heading text-3xl font-bold text-primary">{t('createAccount')}</h1>
                     <p className="mt-2 text-muted-foreground">
@@ -224,8 +224,7 @@ export default function RegisterPage() {
                                     <FormLabel>{t('passwordLabel')}</FormLabel>
                                     <FormControl>
                                         <Input
-                                            placeholder="••••••••"
-                                            type="password"
+                                                type="password"
                                             {...field}
                                             disabled={isLoading}
                                         />
@@ -243,8 +242,7 @@ export default function RegisterPage() {
                                     <FormLabel>{t('confirmPasswordLabel')}</FormLabel>
                                     <FormControl>
                                         <Input
-                                            placeholder="••••••••"
-                                            type="password"
+                                                type="password"
                                             {...field}
                                             disabled={isLoading}
                                         />

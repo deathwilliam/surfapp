@@ -57,8 +57,8 @@ export function AvailabilityCalendar({
 
     return (
         <div className="space-y-6">
-            <Card className="overflow-hidden border-cyan-200">
-                <CardHeader className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white">
+            <Card className="overflow-hidden">
+                <CardHeader className="bg-brand-ocean py-4 text-primary-foreground">
                     <CardTitle className="flex items-center gap-2">
                         <CalendarDays className="h-5 w-5" />
                         {t('selectDate')}
@@ -81,13 +81,13 @@ export function AvailabilityCalendar({
                                 color: 'var(--primary)',
                             },
                         }}
-                        className="rounded-md border border-cyan-100"
+                        className="rounded-md border border-border"
                     />
                 </CardContent>
             </Card>
 
-            <Card className="overflow-hidden border-cyan-200">
-                <CardHeader className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white">
+            <Card className="overflow-hidden">
+                <CardHeader className="bg-brand-ocean py-4 text-primary-foreground">
                     <CardTitle className="flex items-center gap-2">
                         <Clock className="h-5 w-5" />
                         {date ? format(date, language === 'es' ? "d 'de' MMMM" : "MMMM d", { locale: dateLocale }) : t('schedules')}
@@ -100,7 +100,7 @@ export function AvailabilityCalendar({
                                 <Button
                                     key={slot.id}
                                     variant="outline"
-                                    className="w-full border-cyan-200 hover:bg-cyan-50 hover:border-cyan-500 hover:text-cyan-700 transition-all"
+                                    className="w-full transition-colors hover:border-secondary hover:bg-muted hover:text-secondary"
                                     onClick={() => onSelectSlot(slot)}
                                 >
                                     <CalendarCheck className="mr-2 h-4 w-4" />
@@ -115,8 +115,8 @@ export function AvailabilityCalendar({
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center py-8 text-center">
-                            <div className="mb-3 rounded-full bg-cyan-50 p-3">
-                                <Clock className="h-6 w-6 text-cyan-600" />
+                            <div className="mb-3 rounded-full bg-muted p-3">
+                                <Clock className="h-6 w-6 text-secondary" aria-hidden="true" />
                             </div>
                             <p className="text-sm font-medium text-muted-foreground">
                                 {t('noSchedules')}
